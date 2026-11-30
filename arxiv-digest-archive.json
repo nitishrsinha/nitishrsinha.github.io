@@ -1,6 +1,232 @@
 {
  "days": [
   {
+   "date": "2026-11-27",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.37645v1",
+     "title": "Free to Leave, Choosing to Stay: Websites and Google's AI Overviews Opt-Out",
+     "authors": [
+      "Meng Liu"
+     ],
+     "date": "2026-11-27",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "After Google allowed penalty-free opt-out from AI Overviews, almost no websites withdrew, suggesting leaving is costly and the prior tie rarely bound.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.37517v1",
+     "title": "Delegation and Oversight: The Design of AI Products",
+     "authors": [
+      "Johann Caro-Burnett"
+     ],
+     "date": "2026-11-27",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Characterizes optimal AI product menus where interface richness and autonomy rise with users' readiness to delegate, sharing products only at full autonomy.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.37536v1",
+     "title": "The Value of Personalization in Large Language Model Responses",
+     "authors": [
+      "Andrey Fradkin",
+      "Yan Si",
+      "Georgios Zervas"
+     ],
+     "date": "2026-11-27",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Routing LLM responses using user preferences yields a 65% win rate versus 54% for prompt-only routing, showing heterogeneous preferences make model diversity valuable beyond benchmark rankings.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36778v1",
+     "title": "Language-Action Decoupling: Speech as a Weak Proxy for Action in LLM Hierarchies",
+     "authors": [
+      "Sunny Zhang",
+      "Francesco Febbo",
+      "Harshit Saini"
+     ],
+     "date": "2026-11-27",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "In a simulated LLM trading firm, a manager agent's capital allocations respond to incentive pressure while its language rarely signals it, so monitors should track allocations alongside messages.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.37296v1",
+     "title": "When Multi-LLM Agreement Misses Shared Errors: Evidence from Debt Covenants in 10-K Filings",
+     "authors": [
+      "A. Orhun Gun"
+     ],
+     "date": "2026-11-27",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Multi-LLM agreement in extracting debt covenants from 10-Ks hides shared errors from common pipeline rules, so disagreement-triggered review misses systematic omissions.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.37293v1",
+     "title": "From Prompt to Variable: How Acceptance, Section, and Label Rules Shape LLM-Extracted Financial Disclosures",
+     "authors": [
+      "A. Orhun Gun"
+     ],
+     "date": "2026-11-27",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Acceptance, section and label rules in LLM extraction of 10-K disclosures substantially change measured variables and can reverse regression coefficients; a release checklist is proposed.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36771v1",
+     "title": "Accounting for News",
+     "authors": [
+      "Ziyao Wang",
+      "Svetlozar T. Rachev",
+      "Frank J. Fabozzi"
+     ],
+     "date": "2026-11-27",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Defines text meaning as revisions in expected outcomes, finding 8-K text accounts for 5.5% of event-day return variance, decomposed into fundamentals and returns.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36850v1",
+     "title": "Checkpoint-Aware Coordination of LLM Training Loads for Power Grid Flexibility",
+     "authors": [
+      "Jiaming Cheng",
+      "Duong Tung Nguyen"
+     ],
+     "date": "2026-11-27",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Jointly scheduling LLM training pauses, checkpoints and grid dispatch lowers grid cost plus data-center payments while respecting line limits on a 73-bus network.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36776v1",
+     "title": "Using Language Models to Predict Group Experiment Results",
+     "authors": [
+      "Yifei Zhu",
+      "Jingtian Hu",
+      "Yinzhi Lin",
+      "Zhenhua Tu",
+      "Xun Pang"
+     ],
+     "date": "2026-11-27",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "LLM-simulated participants recover the treatment directions of human foreign-policy group experiments, though not always effect sizes, supporting their use to screen treatments worth testing.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-26",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.36154v1",
+     "title": "Quantifying Human-AI Synergy",
+     "authors": [
+      "Christoph Riedl",
+      "Ben Weidmann"
+     ],
+     "date": "2026-11-26",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Collaborative ability with AI is a distinct latent trait, so AI acts as a substitute for solo ability and a complement to collaborative ability, with substantial human-AI synergy.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.35740v1",
+     "title": "The Graded Kilobyte: Assembling a Commodity Market for AI Inference",
+     "authors": [
+      "Nicholas R. Sarantinos"
+     ],
+     "date": "2026-11-26",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Argues that a standardized meter (price per compressed kilobyte of output) plus independent quality grading would let a commodity market, index and exchange for AI inference assemble itself.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.35652v1",
+     "title": "Attribution-Based Compensation Is Incentive-Incompatible for LLMs",
+     "authors": [
+      "Matthew Keating",
+      "Rasmus Torp",
+      "Shailen Smith",
+      "Michael A. Casey",
+      "Adam Breuer"
+     ],
+     "date": "2026-11-26",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Attribution-based author compensation for LLMs is incentive-incompatible: fine-tuning and unlearning can cut authors' compensation 62.5% while retaining their style's value.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36730v1",
+     "title": "Eight weeks of stealth AI persuasion has little effect on political views: A field experiment",
+     "authors": [
+      "Yamil R. Velez",
+      "Julian Nikolovski",
+      "Joshua L. Kalla"
+     ],
+     "date": "2026-11-26",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "An eight-week field experiment finds stealth chatbot persuasion on economic policy shifts attitudes only 0.034 SD versus 0.36 SD for one overt conversation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.36627v1",
+     "title": "Human-Like Generalization of Risk Preferences in LLMs",
+     "authors": [
+      "Sara Fish",
+      "Felix Sosa",
+      "Sonia K. Murthy"
+     ],
+     "date": "2026-11-26",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Across 54 LLMs, survey-based risk preference measures predict risky chatbot behavior while lottery choices do not, mirroring how risk preferences generalize in humans.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-11-30"
+    }
+   ]
+  },
+  {
    "date": "2026-11-25",
    "papers": [
     {

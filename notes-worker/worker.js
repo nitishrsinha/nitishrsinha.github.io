@@ -580,13 +580,106 @@ ${items.join("\n")}
 </rss>`;
 }
 
-async function handleFeed(env, request, url) {
+
+// ---- Per-link listen tracking --------------------------------------------------
+// Daily summary per listener in stats:<token>:<YYYY-MM-DD> (New York date), kept 40 days.
+// Feed checks are counted at most once an hour (podcast services poll often, usually
+// from their own servers). Episode downloads come from the listener's device, so they
+// record the network (provider) and country; a link used from many networks is flagged.
+
+const FEED_CHECK_GAP_MS = 60 * 60 * 1000;
+const FLAG_NETWORKS_7D = 3;   // more distinct download networks than this in 7 days
+const FLAG_COUNTRIES_7D = 1;  // or more countries than this
+
+function nyDate(d = new Date()) {
+  return d.toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+function appName(ua) {
+  ua = String(ua || "");
+  const known = [["Overcast", /Overcast/i], ["Pocket Casts", /Pocket ?Casts/i], ["Castro", /Castro/i], ["Spotify", /Spotify/i],
+    ["Apple Podcasts", /Podcasts\/|AppleCoreMedia|iTMS|Apple ?Podcasts/i], ["Google Podcasts", /GooglePodcasts/i], ["Browser", /Mozilla/i]];
+  for (const [name, re] of known) if (re.test(ua)) return name;
+  return ua.split(/[\s/]/)[0].slice(0, 30) || "unknown";
+}
+
+async function recordListen(env, request, token, kind, episode) {
+  const key = `stats:${token}:${nyDate()}`;
+  const s = JSON.parse((await env.NOTES.get(key)) || "null") ||
+    { feed: 0, last_feed: null, downloads: 0, episodes: {}, nets: {}, countries: {}, apps: {}, last_download: null };
+  const now = Date.now();
+  if (kind === "feed") {
+    if (s.last_feed && now - Date.parse(s.last_feed) < FEED_CHECK_GAP_MS) return;
+    s.feed += 1;
+    s.last_feed = new Date(now).toISOString();
+  } else {
+    const cf = request.cf || {};
+    const net = `${cf.asOrganization || `AS${cf.asn || "?"}`} (${cf.country || "?"})`;
+    s.downloads += 1;
+    s.last_download = new Date(now).toISOString();
+    s.episodes[episode] = (s.episodes[episode] || 0) + 1;
+    s.nets[net] = (s.nets[net] || 0) + 1;
+    s.countries[cf.country || "?"] = (s.countries[cf.country || "?"] || 0) + 1;
+    const app = appName(request.headers.get("User-Agent"));
+    s.apps[app] = (s.apps[app] || 0) + 1;
+  }
+  await env.NOTES.put(key, JSON.stringify(s), { expirationTtl: 60 * 60 * 24 * 40 });
+}
+
+// Count a download only for the first byte range (a play makes many range requests).
+function isDownloadStart(request) {
+  if (request.method !== "GET") return false;
+  const range = request.headers.get("Range");
+  return !range || /^bytes=0-/.test(range);
+}
+
+async function renderListeners(env) {
+  const keys = (await env.NOTES.list({ prefix: "listener:" })).keys;
+  if (!keys.length) return "";
+  const today = new Date();
+  const days = [...Array(30)].map((_, i) => nyDate(new Date(today.getTime() - i * 86400000)));
+  const rows = [];
+  for (const { name: lkey } of keys) {
+    const token = lkey.slice("listener:".length);
+    const info = JSON.parse((await env.NOTES.get(lkey)) || "{}");
+    const stats = await Promise.all(days.map((d) => env.NOTES.get(`stats:${token}:${d}`).then((v) => JSON.parse(v || "null"))));
+    const sum = (arr) => {
+      const out = { downloads: 0, feed: 0, nets: {}, countries: {}, apps: {}, last_feed: null, last_download: null };
+      for (const s of arr) {
+        if (!s) continue;
+        out.downloads += s.downloads; out.feed += s.feed;
+        for (const k of ["nets", "countries", "apps"]) for (const [n, c] of Object.entries(s[k] || {})) out[k][n] = (out[k][n] || 0) + c;
+        for (const k of ["last_feed", "last_download"]) if (s[k] && (!out[k] || s[k] > out[k])) out[k] = s[k];
+      }
+      return out;
+    };
+    const d7 = sum(stats.slice(0, 7)), d30 = sum(stats);
+    const nets7 = Object.keys(d7.nets).length, countries7 = Object.keys(d7.countries).length;
+    const flagged = nets7 > FLAG_NETWORKS_7D || countries7 > FLAG_COUNTRIES_7D;
+    const fmt = (iso) => (iso ? new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) : "never");
+    const top = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${escapeHtml(n)} ×${c}`).join(", ") || "none";
+    rows.push(`<tr${flagged ? ' class="flag"' : ""}>
+<td><strong>${escapeHtml(info.name || "?")}</strong>${flagged ? `<br><span class="live-warn">⚠ ${nets7} networks / ${countries7} countries in 7 days: possibly shared</span>` : ""}</td>
+<td>${d7.downloads} / ${d30.downloads}</td>
+<td>${fmt(d30.last_download)}<br><span class="live-stamp">feed: ${fmt(d30.last_feed)}</span></td>
+<td>${top(d30.nets)}</td>
+<td>${top(d30.apps)}</td>
+</tr>`);
+  }
+  return `<details class="listeners"><summary>Listeners (${keys.length})</summary>
+<p class="live-stamp">Downloads = episodes started, last 7 / 30 days. Networks are where downloads came from. A link is flagged when it is used from more than ${FLAG_NETWORKS_7D} networks or ${FLAG_COUNTRIES_7D} country in a week.</p>
+<div class="table-wrap"><table><thead><tr><th>Listener</th><th>Downloads</th><th>Last download</th><th>Networks (30 days)</th><th>Apps</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></details>`;
+}
+
+async function handleFeed(env, request, url, ctx) {
   const m = url.pathname.match(/^\/feed\/([A-Za-z0-9_-]+)(?:\.xml|\/(\d{4}-\d{2}-\d{2})\.mp3)$/);
   if (!m || !(await listenerFor(env, m[1]))) return text("Not found", 404);
   if (m[2]) {
     const res = await serveAudio(env, request, m[2]);
+    if (res.status < 300 && isDownloadStart(request)) ctx.waitUntil(recordListen(env, request, m[1], "audio", m[2]).catch(() => {}));
     return request.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
   }
+  if (request.method === "GET") ctx.waitUntil(recordListen(env, request, m[1], "feed").catch(() => {}));
   const xml = await renderFeed(env, url.origin, m[1]);
   const headers = { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "private, max-age=300", "X-Robots-Tag": "noindex, nofollow" };
   return new Response(request.method === "HEAD" ? null : xml, { status: 200, headers });
@@ -608,7 +701,7 @@ export default {
     ctx.waitUntil(refreshFeeds(env));
   },
 
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
     if (path === "/api/feeds" || path === "/api/podcast") {
       if (!(await checkApiToken(env, request))) return jsonResponse({ error: "unauthorized" }, 401);
@@ -625,7 +718,7 @@ export default {
       });
     }
     if (path.startsWith("/feed/") && (request.method === "GET" || request.method === "HEAD")) {
-      return handleFeed(env, request, new URL(request.url));
+      return handleFeed(env, request, new URL(request.url), ctx);
     }
     const ep = path.match(/^\/podcast(?:\/(\d{4}-\d{2}-\d{2}))?\.mp3$/);
     if (ep) {
@@ -646,6 +739,7 @@ export default {
     if (page === null) return text("Not found", 404);
     let body = page;
     if (body.includes("<!--LIVE:podcast-->")) body = body.replace("<!--LIVE:podcast-->", await renderPodcast(env));
+    if (body.includes("<!--LIVE:listeners-->")) body = body.replace("<!--LIVE:listeners-->", await renderListeners(env));
     if (body.includes("<!--LIVE:feeds-->")) body = body.replace("<!--LIVE:feeds-->", await renderFeeds(env));
     return html(body, 200);
   },

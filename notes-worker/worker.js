@@ -5,7 +5,7 @@
  *             (uploaded from notes/<id>.html by ./upload.sh <id>); otherwise a login form.
  * POST /<id>  password + 6-digit authenticator code -> 12-hour session cookie.
  * GET  /logout clears the cookie.
- * GET  /podcast.mp3 (session) latest episode; GET /api/feeds and POST /api/podcast
+ * GET  /podcast.mp3 or /podcast/<YYYY-MM-DD>.mp3 (session) episode audio; GET /api/feeds and POST /api/podcast
  *      (Authorization: Bearer PODCAST_TOKEN) for the scheduled podcast run.
  * <!--LIVE:feeds--> in a page is replaced by the newest items from FEED_GROUPS,
  * cached in KV as feeds:latest.
@@ -307,8 +307,8 @@ async function renderFeeds(env) {
 // ---- Daily podcast -------------------------------------------------------------
 // A scheduled Claude run reads GET /api/feeds, writes a script and POSTs it to
 // /api/podcast. The worker voices it with Workers AI (Deepgram Aura-2) and keeps
-// the latest episode in KV (podcast:audio, podcast:meta). <!--LIVE:podcast--> in a
-// page becomes a player; the audio itself is served at /podcast.mp3 behind login.
+// the last 30 episodes in KV (see the archive section). <!--LIVE:podcast--> in a
+// page becomes a player; audio is served at /podcast/<date>.mp3 behind login.
 
 // Google Cloud Text-to-Speech (Chirp 3 HD) when GOOGLE_TTS_KEY is set; otherwise
 // Workers AI Deepgram Aura-1 (cheap fallback).
@@ -447,15 +447,41 @@ async function apiPodcast(env, request) {
   const googleUsed = provider === "google" ? usedBefore + sentChars : usedBefore;
   const meta = { title, created: new Date().toISOString(), stories, chars: script.length, bytes: total, chunks: parts.length, voice,
     fallback: fallbackReason || null, google_chars_this_month: googleUsed, google_monthly_cap: GOOGLE_MONTHLY_CHARS };
-  await env.NOTES.put("podcast:audio", audio.buffer);
-  await env.NOTES.put("podcast:script", script);
-  await env.NOTES.put("podcast:meta", JSON.stringify(meta));
+  await saveEpisode(env, episodeId(meta.created), audio.buffer, script, meta);
   return jsonResponse({ ok: true, ...meta });
 }
 
-async function serveAudio(env, request) {
-  const audio = await env.NOTES.get("podcast:audio", { type: "arrayBuffer" });
-  if (!audio) return text("No episode yet", 404);
+// ---- Episode archive: ep:<YYYY-MM-DD>:{audio,script,meta}, index in podcast:index ----
+const KEEP_EPISODES = 30;
+const EPISODE_ID = /^\d{4}-\d{2}-\d{2}$/;
+
+function episodeId(iso) {
+  // Date in New York, so a 6 AM run and a late-night rerun of the same morning share an id.
+  return new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+}
+
+async function loadIndex(env) {
+  return JSON.parse((await env.NOTES.get("podcast:index")) || "[]");
+}
+
+async function saveEpisode(env, id, audioBuffer, script, meta) {
+  const ttl = { expirationTtl: 60 * 60 * 24 * (KEEP_EPISODES + 5) }; // safety net; index trimming is primary
+  await env.NOTES.put(`ep:${id}:audio`, audioBuffer, ttl);
+  await env.NOTES.put(`ep:${id}:script`, script, ttl);
+  await env.NOTES.put(`ep:${id}:meta`, JSON.stringify(meta), ttl);
+  const index = [id, ...(await loadIndex(env)).filter((x) => x !== id)].sort().reverse();
+  const keep = index.slice(0, KEEP_EPISODES);
+  for (const old of index.slice(KEEP_EPISODES)) {
+    await Promise.all(["audio", "script", "meta"].map((k) => env.NOTES.delete(`ep:${old}:${k}`)));
+  }
+  await env.NOTES.put("podcast:index", JSON.stringify(keep));
+}
+
+async function serveAudio(env, request, id) {
+  if (!id) id = (await loadIndex(env))[0];
+  if (!id || !EPISODE_ID.test(id)) return text("No episode", 404);
+  const audio = await env.NOTES.get(`ep:${id}:audio`, { type: "arrayBuffer" });
+  if (!audio) return text("No episode", 404);
   const size = audio.byteLength;
   const headers = { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Cache-Control": "private, no-store" };
   const m = String(request.headers.get("Range") || "").match(/^bytes=(\d*)-(\d*)$/);
@@ -469,20 +495,34 @@ async function serveAudio(env, request) {
   return new Response(audio, { status: 200, headers: { ...headers, "Content-Length": String(size) } });
 }
 
-async function renderPodcast(env) {
-  const meta = JSON.parse((await env.NOTES.get("podcast:meta")) || "null");
-  if (!meta) return `<section class="podcast"><p class="live-stamp">No episode yet.</p></section>`;
+async function episodeHtml(env, id, { latest }) {
+  const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
+  if (!meta) return "";
   const when = new Date(meta.created).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
-  const list = meta.stories.map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
-  const script = (await env.NOTES.get("podcast:script")) || "";
+  const list = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+  const script = (await env.NOTES.get(`ep:${id}:script`)) || "";
   const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const textBlock = paras.length
     ? `<details class="podcast-text"><summary>Text</summary>${paras.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</details>`
     : "";
   const note = meta.fallback ? ` · backup voice (${escapeHtml(meta.fallback)})` : "";
-  return `<section class="podcast"><h2>${escapeHtml(meta.title)}</h2><p class="live-stamp">${escapeHtml(when)} ET${note}</p>
-<audio controls preload="metadata" src="/podcast.mp3?v=${encodeURIComponent(meta.created)}" style="width:100%"></audio>
-${list ? `<details><summary>Stories in this episode</summary><ul>${list}</ul></details>` : ""}${textBlock}</section>`;
+  const audio = `<audio controls preload="${latest ? "metadata" : "none"}" src="/podcast/${id}.mp3?v=${encodeURIComponent(meta.created)}" style="width:100%"></audio>`;
+  const stories = list ? `<details><summary>Stories in this episode</summary><ul>${list}</ul></details>` : "";
+  if (latest) {
+    return `<h2>${escapeHtml(meta.title)}</h2><p class="live-stamp">${escapeHtml(when)} ET${note}</p>\n${audio}\n${stories}${textBlock}`;
+  }
+  return `<details class="past-episode"><summary>${escapeHtml(meta.title)}</summary><p class="live-stamp">${escapeHtml(when)} ET${note}</p>${audio}${stories}${textBlock}</details>`;
+}
+
+async function renderPodcast(env) {
+  const index = await loadIndex(env);
+  if (!index.length) return `<section class="podcast"><p class="live-stamp">No episode yet.</p></section>`;
+  const latest = await episodeHtml(env, index[0], { latest: true });
+  const past = (await Promise.all(index.slice(1).map((id) => episodeHtml(env, id, { latest: false })))).filter(Boolean);
+  const archive = past.length
+    ? `<details class="past-episodes"><summary>Past episodes (${past.length})</summary>${past.join("")}</details>`
+    : "";
+  return `<section class="podcast">${latest}${archive}</section>`;
 }
 
 export default {
@@ -498,9 +538,10 @@ export default {
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
       return jsonResponse({ error: "method not allowed" }, 405);
     }
-    if (path === "/podcast.mp3") {
+    const ep = path.match(/^\/podcast(?:\/(\d{4}-\d{2}-\d{2}))?\.mp3$/);
+    if (ep) {
       if (!(await hasSession(env, request))) return text("Login required", 401);
-      return serveAudio(env, request);
+      return serveAudio(env, request, ep[1]);
     }
 
     const id = path.slice(1);

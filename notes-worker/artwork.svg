@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="3000" height="3000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1a36"/>
+      <stop offset="1" stop-color="#1c3366"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb347" stop-opacity="0.55"/>
+      <stop offset="0.6" stop-color="#ff8c42" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#ff8c42" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eef3fa"/>
+      <stop offset="1" stop-color="#b9c6da"/>
+    </linearGradient>
+    <linearGradient id="mic" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3a4b6b"/>
+      <stop offset="0.5" stop-color="#5a6d90"/>
+      <stop offset="1" stop-color="#2c3b57"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background and morning sun -->
+  <rect width="1000" height="1000" fill="url(#bg)"/>
+  <circle cx="500" cy="430" r="420" fill="url(#sun)"/>
+
+  <!-- microphone stand (behind robot arm) -->
+  <line x1="720" y1="500" x2="720" y2="735" stroke="#c7d2e3" stroke-width="14" stroke-linecap="round"/>
+  <ellipse cx="720" cy="742" rx="88" ry="18" fill="#c7d2e3"/>
+
+  <!-- microphone -->
+  <path d="M652 395 v40 a68 68 0 0 0 136 0 v-40" fill="none" stroke="#c7d2e3" stroke-width="12" stroke-linecap="round"/>
+  <rect x="665" y="250" width="110" height="200" rx="55" fill="url(#mic)" stroke="#dbe3ef" stroke-width="7"/>
+  <g stroke="#9fb0c8" stroke-width="5" stroke-linecap="round" opacity="0.8">
+    <line x1="685" y1="295" x2="755" y2="295"/>
+    <line x1="680" y1="325" x2="760" y2="325"/>
+    <line x1="680" y1="355" x2="760" y2="355"/>
+    <line x1="680" y1="385" x2="760" y2="385"/>
+    <line x1="685" y1="415" x2="755" y2="415"/>
+  </g>
+  <line x1="720" y1="452" x2="720" y2="503" stroke="#c7d2e3" stroke-width="14"/>
+
+  <!-- sound waves from robot to mic -->
+  <g fill="none" stroke="#ffcc4d" stroke-width="10" stroke-linecap="round">
+    <path d="M548 262 q18 32 0 64"/>
+    <path d="M578 244 q30 50 0 100"/>
+    <path d="M610 226 q42 68 0 136" opacity="0.7"/>
+  </g>
+
+  <!-- robot: antenna -->
+  <line x1="390" y1="178" x2="390" y2="122" stroke="#b9c6da" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="390" cy="110" r="17" fill="#ffcc4d"/>
+
+  <!-- robot: ears -->
+  <rect x="248" y="232" width="26" height="66" rx="10" fill="#9fb0c8"/>
+  <rect x="506" y="232" width="26" height="66" rx="10" fill="#9fb0c8"/>
+
+  <!-- robot: head -->
+  <rect x="268" y="175" width="244" height="190" rx="42" fill="url(#metal)" stroke="#8fa2bf" stroke-width="6"/>
+  <rect x="294" y="203" width="192" height="130" rx="28" fill="#13233f"/>
+  <circle cx="356" cy="252" r="19" fill="#5ee0ff"/>
+  <circle cx="424" cy="252" r="19" fill="#5ee0ff"/>
+  <circle cx="362" cy="246" r="6" fill="#e9fbff"/>
+  <circle cx="430" cy="246" r="6" fill="#e9fbff"/>
+  <ellipse cx="390" cy="300" rx="30" ry="14" fill="#5ee0ff"/>
+
+  <!-- robot: neck and body -->
+  <rect x="358" y="362" width="64" height="34" fill="#9fb0c8"/>
+  <rect x="242" y="390" width="296" height="300" rx="52" fill="url(#metal)" stroke="#8fa2bf" stroke-width="6"/>
+
+  <!-- robot: left arm resting -->
+  <path d="M262 455 L205 590" stroke="#c9d4e5" stroke-width="36" stroke-linecap="round"/>
+  <circle cx="203" cy="598" r="26" fill="#9fb0c8"/>
+
+  <!-- robot: right arm holding mic stand -->
+  <path d="M520 455 L625 545 L705 520" fill="none" stroke="#c9d4e5" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="712" cy="518" r="27" fill="#9fb0c8"/>
+
+  <!-- dollar badge on chest -->
+  <circle cx="390" cy="545" r="92" fill="#1f9d55" stroke="#eafff2" stroke-width="9"/>
+  <text x="390" y="594" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="150" fill="#ffffff">$</text>
+
+  <!-- title -->
+  <text x="500" y="858" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="92" letter-spacing="6" fill="#ffffff">MORNING</text>
+  <text x="500" y="955" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="92" letter-spacing="6" fill="#ffcc4d">BRIEFING</text>
+</svg>

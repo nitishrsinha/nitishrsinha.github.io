@@ -474,10 +474,15 @@ async function renderPodcast(env) {
   if (!meta) return `<section class="podcast"><p class="live-stamp">No episode yet.</p></section>`;
   const when = new Date(meta.created).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
   const list = meta.stories.map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+  const script = (await env.NOTES.get("podcast:script")) || "";
+  const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const textBlock = paras.length
+    ? `<details class="podcast-text"><summary>Text</summary>${paras.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}</details>`
+    : "";
   const note = meta.fallback ? ` · backup voice (${escapeHtml(meta.fallback)})` : "";
   return `<section class="podcast"><h2>${escapeHtml(meta.title)}</h2><p class="live-stamp">${escapeHtml(when)} ET${note}</p>
 <audio controls preload="metadata" src="/podcast.mp3?v=${encodeURIComponent(meta.created)}" style="width:100%"></audio>
-${list ? `<details><summary>Stories in this episode</summary><ul>${list}</ul></details>` : ""}</section>`;
+${list ? `<details><summary>Stories in this episode</summary><ul>${list}</ul></details>` : ""}${textBlock}</section>`;
 }
 
 export default {

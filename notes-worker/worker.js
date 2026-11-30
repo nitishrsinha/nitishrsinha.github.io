@@ -210,6 +210,12 @@ const ITEMS_PER_FEED = 3;
 // accumulate across refreshes, so a quiet day still shows the last relevant items.
 const TOPIC_PATTERN = /\b(banks?|banking|financ(e|ial)|federal reserve|monetary|inflation|interest rates?|treasury|debt limit|national debt|dollar|currenc(y|ies)|sanctions?|ofac|export controls?|entity list|cfius|ieepa|tariffs?|trade (policy|agreements?|deficits?|war)|semiconductors?|chips?|crypto\w*|digital assets?|stablecoins?|payments? (system|stablecoin)s?|deposit insurance|deposits|mortgages?|housing finance|credit|securities|capital markets?|fdic|occ|cfpb|fsoc|artificial intelligence|ai)\b/i;
 
+// Federal Register API links (raw JSON) -> the readable document page, for page and podcast notes.
+function readableLink(u) {
+  const m = String(u).match(/^https?:\/\/(?:www\.)?federalregister\.gov\/api\/v1\/documents\/([0-9A-Za-z-]+)(?:\.json)?(?:[?#].*)?$/);
+  return m ? `https://www.federalregister.gov/d/${m[1]}` : u;
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
@@ -527,7 +533,7 @@ async function episodeHtml(env, id, { latest }) {
   const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
   if (!meta) return "";
   const when = new Date(meta.created).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
-  const list = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+  const list = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(readableLink(s.link))}">${escapeHtml(s.title)}</a></li>`).join("");
   const script = (await env.NOTES.get(`ep:${id}:script`)) || "";
   const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
   const textBlock = paras.length
@@ -572,7 +578,7 @@ async function renderFeed(env, origin, token) {
     const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
     if (!meta) continue;
     const script = (await env.NOTES.get(`ep:${id}:script`)) || "";
-    const stories = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+    const stories = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(readableLink(s.link))}">${escapeHtml(s.title)}</a></li>`).join("");
     const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
     const notes = `${stories ? `<p><strong>Stories</strong></p><ul>${stories}</ul>` : ""}${paras ? `<p><strong>Text</strong></p>${paras}` : ""}`;
     const summary = (meta.stories || []).map((s) => s.title).join(" · ");

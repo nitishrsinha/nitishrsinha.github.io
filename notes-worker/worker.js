@@ -6,7 +6,7 @@
  * POST /<id>  password + 6-digit authenticator code -> 12-hour session cookie.
  * GET  /logout clears the cookie.
  * GET  /podcast.mp3 or /podcast/<YYYY-MM-DD>.mp3 (session) episode audio;
- * GET  /feed/<listener token>.xml and /feed/<token>/<date>.mp3: private podcast feed; GET /api/feeds and POST /api/podcast
+ * GET  /feed/<listener token>.xml and /feed/<token>/<date>.mp3: private podcast feed; GET /api/feeds, GET /api/memory and POST /api/podcast
  *      (Authorization: Bearer PODCAST_TOKEN) for the scheduled podcast run.
  * <!--LIVE:feeds--> in a page is replaced by the newest items from FEED_GROUPS,
  * cached in KV as feeds:latest.
@@ -420,6 +420,8 @@ async function apiPodcast(env, request) {
     ? body.stories.slice(0, 30).map((s) => ({ title: String(s.title || "").slice(0, 300), link: String(s.link || "") }))
         .filter((s) => s.title && /^https?:\/\//.test(s.link))
     : [];
+  // Notes for the next run (continuing stories, what to check). Kept in meta, never shown or voiced.
+  const handoff = typeof (body && body.handoff) === "string" ? body.handoff.trim().slice(0, MAX_HANDOFF) : "";
 
   const parts = [];
   const chunks = chunkScript(script);
@@ -454,9 +456,25 @@ async function apiPodcast(env, request) {
   const voice = provider === "google" ? GOOGLE_VOICE : `${CF_TTS_MODEL} ${CF_TTS_SPEAKER}`;
   const googleUsed = provider === "google" ? usedBefore + sentChars : usedBefore;
   const meta = { title, created: new Date().toISOString(), stories, chars: script.length, bytes: total, chunks: parts.length, voice,
-    fallback: fallbackReason || null, google_chars_this_month: googleUsed, google_monthly_cap: GOOGLE_MONTHLY_CHARS };
+    fallback: fallbackReason || null, handoff: handoff || null, google_chars_this_month: googleUsed, google_monthly_cap: GOOGLE_MONTHLY_CHARS };
   await saveEpisode(env, episodeId(meta.created), audio.buffer, script, meta);
   return jsonResponse({ ok: true, ...meta });
+}
+
+// Memory for the scheduled run: recent editions (stories + handoff, full script for
+// the latest) and the staffer feedback kept in KV briefing:feedback (./feedback.sh).
+const MAX_HANDOFF = 6000;
+async function apiMemory(env, url) {
+  const n = Math.min(Math.max(parseInt(url.searchParams.get("n") || "5", 10) || 5, 1), KEEP_EPISODES);
+  const ids = (await loadIndex(env)).slice(0, n);
+  const editions = (await Promise.all(ids.map(async (id, i) => {
+    const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
+    if (!meta) return null;
+    const e = { date: id, title: meta.title, created: meta.created, stories: meta.stories || [], handoff: meta.handoff || null };
+    if (i === 0) e.script = (await env.NOTES.get(`ep:${id}:script`)) || "";
+    return e;
+  }))).filter(Boolean);
+  return jsonResponse({ today: episodeId(new Date().toISOString()), feedback: (await env.NOTES.get("briefing:feedback")) || null, editions });
 }
 
 // ---- Episode archive: ep:<YYYY-MM-DD>:{audio,script,meta}, index in podcast:index ----
@@ -710,9 +728,10 @@ export default {
 
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/feeds" || path === "/api/podcast") {
+    if (path === "/api/feeds" || path === "/api/podcast" || path === "/api/memory") {
       if (!(await checkApiToken(env, request))) return jsonResponse({ error: "unauthorized" }, 401);
       if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
+      if (path === "/api/memory" && request.method === "GET") return apiMemory(env, new URL(request.url));
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
       return jsonResponse({ error: "method not allowed" }, 405);
     }

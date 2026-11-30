@@ -569,6 +569,8 @@ async function renderFeed(env, origin, token) {
 <description>${escapeHtml(FEED_DESCRIPTION)}</description>
 <language>en-us</language>
 <itunes:author>${escapeHtml(FEED_TITLE)}</itunes:author>
+<itunes:image href="${origin}/artwork.jpg"/>
+<image><url>${origin}/artwork.jpg</url><title>${escapeHtml(FEED_TITLE)}</title><link>${origin}/</link></image>
 <itunes:explicit>false</itunes:explicit>
 <itunes:type>episodic</itunes:type>
 <itunes:block>Yes</itunes:block>
@@ -613,6 +615,14 @@ export default {
       if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
       return jsonResponse({ error: "method not allowed" }, 405);
+    }
+    if (path === "/artwork.jpg" && (request.method === "GET" || request.method === "HEAD")) {
+      // Podcast cover art; public so podcast apps can fetch it.
+      const img = await env.NOTES.get("asset:artwork.jpg", { type: "arrayBuffer" });
+      if (!img) return text("Not found", 404);
+      return new Response(request.method === "HEAD" ? null : img, {
+        headers: { "Content-Type": "image/jpeg", "Content-Length": String(img.byteLength), "Cache-Control": "public, max-age=86400" },
+      });
     }
     if (path.startsWith("/feed/") && (request.method === "GET" || request.method === "HEAD")) {
       return handleFeed(env, request, new URL(request.url));

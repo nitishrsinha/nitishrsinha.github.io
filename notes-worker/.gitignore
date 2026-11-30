@@ -4,3 +4,5 @@ notes/
 .dev.vars
 .totp-secret
 .session-key
+.podcast-token
+.google-tts-key

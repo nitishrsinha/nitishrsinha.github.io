@@ -5,12 +5,16 @@
  *             (uploaded from notes/<id>.html by ./upload.sh <id>); otherwise a login form.
  * POST /<id>  password + 6-digit authenticator code -> 12-hour session cookie.
  * GET  /logout clears the cookie.
+ * GET  /podcast.mp3 (session) latest episode; GET /api/feeds and POST /api/podcast
+ *      (Authorization: Bearer PODCAST_TOKEN) for the scheduled podcast run.
  * <!--LIVE:feeds--> in a page is replaced by the newest items from FEED_GROUPS,
  * cached in KV as feeds:latest.
  *
  * Cron: refreshes feeds:latest every three hours (wrangler.toml).
  *
- * Secrets: PAGE_PASSWORD, TOTP_SECRET (base32), SESSION_KEY (random hex)
+ * Secrets: PAGE_PASSWORD, TOTP_SECRET (base32), SESSION_KEY (random hex), PODCAST_TOKEN
+ * Optional secret: GOOGLE_TTS_KEY (Google Cloud Text-to-Speech; otherwise Workers AI)
+ * Bindings: AI (Workers AI, fallback text-to-speech)
  * Binding: NOTES - KV namespace: page:<id>, feeds:latest, fails:<ip>, used:<totp step>
  */
 
@@ -299,13 +303,202 @@ async function renderFeeds(env) {
   return html + `</ul></section>`;
 }
 
+
+// ---- Daily podcast -------------------------------------------------------------
+// A scheduled Claude run reads GET /api/feeds, writes a script and POSTs it to
+// /api/podcast. The worker voices it with Workers AI (Deepgram Aura-2) and keeps
+// the latest episode in KV (podcast:audio, podcast:meta). <!--LIVE:podcast--> in a
+// page becomes a player; the audio itself is served at /podcast.mp3 behind login.
+
+// Google Cloud Text-to-Speech (Chirp 3 HD) when GOOGLE_TTS_KEY is set; otherwise
+// Workers AI Deepgram Aura-1 (cheap fallback).
+const GOOGLE_VOICE = "en-US-Chirp3-HD-Charon";
+const CF_TTS_MODEL = "@cf/deepgram/aura-1";
+const CF_TTS_SPEAKER = "orion";
+const TTS_CHUNK = 1800; // characters per TTS call (Aura caps at 2000; Google at 5000 bytes)
+// Hard monthly cap on characters sent to Google (~$9/month at list price). Past it,
+// episodes use Aura-1 until the next UTC month. Usage is counted in KV tts:google:<YYYY-MM>.
+const GOOGLE_MONTHLY_CHARS = 300000;
+
+function googleUsageKey() {
+  return `tts:google:${new Date().toISOString().slice(0, 7)}`;
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function synthesize(env, chunk, provider) {
+  if (provider === "google") {
+    const res = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Goog-Api-Key": env.GOOGLE_TTS_KEY },
+      body: JSON.stringify({
+        input: { text: chunk },
+        voice: { languageCode: "en-US", name: GOOGLE_VOICE },
+        audioConfig: { audioEncoding: "MP3" },
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.audioContent) {
+      throw new Error(`Google TTS ${res.status}: ${(data.error && data.error.message) || "no audio"}`);
+    }
+    return base64ToBytes(data.audioContent);
+  }
+  const out = await env.AI.run(CF_TTS_MODEL, { text: chunk, speaker: CF_TTS_SPEAKER, encoding: "mp3" });
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+const MAX_SCRIPT = 16000;
+
+async function checkApiToken(env, request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const failKey = `fails:${ip}`;
+  const fails = parseInt((await env.NOTES.get(failKey)) || "0", 10);
+  if (fails >= MAX_FAILS_PER_IP) return false;
+  const auth = String(request.headers.get("Authorization") || "");
+  const given = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+  if (env.PODCAST_TOKEN && given && timingSafeEqual(given, env.PODCAST_TOKEN)) return true;
+  await env.NOTES.put(failKey, String(fails + 1), { expirationTtl: FAIL_TTL_SECONDS });
+  return false;
+}
+
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body, null, 1), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+}
+
+async function apiFeeds(env) {
+  const data = JSON.parse((await env.NOTES.get("feeds:latest")) || "{}");
+  const items = data.items || {};
+  return jsonResponse({
+    updated: data.updated || null,
+    groups: FEED_GROUPS.map((g) => ({
+      name: g.name,
+      use: g.use,
+      feeds: g.feeds.map((f) => ({ label: f.label, items: ((items[f.url] && items[f.url].items) || []) })),
+    })),
+  });
+}
+
+// Split on paragraph, then sentence boundaries so each piece stays under TTS_CHUNK.
+function chunkScript(script) {
+  const pieces = [];
+  for (const para of script.split(/\n\s*\n/).map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean)) {
+    if (para.length <= TTS_CHUNK) { pieces.push(para); continue; }
+    let cur = "";
+    for (const sentence of para.match(/[^.!?]+[.!?]+["')\]]*\s*|[^.!?]+$/g) || [para]) {
+      if ((cur + sentence).length > TTS_CHUNK && cur) { pieces.push(cur.trim()); cur = ""; }
+      cur += sentence;
+    }
+    if (cur.trim()) pieces.push(cur.trim());
+  }
+  // Merge short neighbours to cut the number of calls.
+  const merged = [];
+  for (const p of pieces) {
+    if (merged.length && merged[merged.length - 1].length + p.length + 2 <= TTS_CHUNK) merged[merged.length - 1] += "\n\n" + p;
+    else merged.push(p);
+  }
+  return merged;
+}
+
+async function apiPodcast(env, request) {
+  const body = await request.json().catch(() => null);
+  const script = body && typeof body.script === "string" ? body.script.trim() : "";
+  if (!script || script.length > MAX_SCRIPT) return jsonResponse({ error: `script must be 1-${MAX_SCRIPT} characters` }, 400);
+  const title = String((body && body.title) || "Morning briefing").slice(0, 200);
+  const stories = Array.isArray(body && body.stories)
+    ? body.stories.slice(0, 30).map((s) => ({ title: String(s.title || "").slice(0, 300), link: String(s.link || "") }))
+        .filter((s) => s.title && /^https?:\/\//.test(s.link))
+    : [];
+
+  const parts = [];
+  const chunks = chunkScript(script);
+  const sentChars = chunks.reduce((n, c) => n + c.length, 0);
+  const usageKey = googleUsageKey();
+  const usedBefore = parseInt((await env.NOTES.get(usageKey)) || "0", 10);
+  let provider = env.GOOGLE_TTS_KEY && usedBefore + sentChars <= GOOGLE_MONTHLY_CHARS ? "google" : "aura";
+  let fallbackReason = provider === "aura" && env.GOOGLE_TTS_KEY ? "monthly Google cap reached" : "";
+  try {
+    for (const chunk of chunks) parts.push(await synthesize(env, chunk, provider));
+  } catch (e) {
+    if (provider !== "google") return jsonResponse({ error: String(e.message || e) }, 502);
+    // Google failed: redo the whole episode with Aura-1 so the voice stays consistent.
+    provider = "aura";
+    fallbackReason = `Google error: ${String(e.message || e).slice(0, 200)}`;
+    parts.length = 0;
+    try {
+      for (const chunk of chunks) parts.push(await synthesize(env, chunk, provider));
+    } catch (e2) {
+      return jsonResponse({ error: String(e2.message || e2) }, 502);
+    }
+  }
+  // Count characters only once Google has produced the whole episode.
+  if (provider === "google") {
+    await env.NOTES.put(usageKey, String(usedBefore + sentChars), { expirationTtl: 60 * 60 * 24 * 70 });
+  }
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const audio = new Uint8Array(total);
+  let off = 0;
+  for (const p of parts) { audio.set(p, off); off += p.length; }
+
+  const voice = provider === "google" ? GOOGLE_VOICE : `${CF_TTS_MODEL} ${CF_TTS_SPEAKER}`;
+  const googleUsed = provider === "google" ? usedBefore + sentChars : usedBefore;
+  const meta = { title, created: new Date().toISOString(), stories, chars: script.length, bytes: total, chunks: parts.length, voice,
+    fallback: fallbackReason || null, google_chars_this_month: googleUsed, google_monthly_cap: GOOGLE_MONTHLY_CHARS };
+  await env.NOTES.put("podcast:audio", audio.buffer);
+  await env.NOTES.put("podcast:script", script);
+  await env.NOTES.put("podcast:meta", JSON.stringify(meta));
+  return jsonResponse({ ok: true, ...meta });
+}
+
+async function serveAudio(env, request) {
+  const audio = await env.NOTES.get("podcast:audio", { type: "arrayBuffer" });
+  if (!audio) return text("No episode yet", 404);
+  const size = audio.byteLength;
+  const headers = { "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Cache-Control": "private, no-store" };
+  const m = String(request.headers.get("Range") || "").match(/^bytes=(\d*)-(\d*)$/);
+  if (m && (m[1] || m[2])) {
+    let start = m[1] ? +m[1] : size - +m[2];
+    let end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+    if (start < 0) start = 0;
+    if (start > end || start >= size) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+    return new Response(audio.slice(start, end + 1), { status: 206, headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": String(end - start + 1) } });
+  }
+  return new Response(audio, { status: 200, headers: { ...headers, "Content-Length": String(size) } });
+}
+
+async function renderPodcast(env) {
+  const meta = JSON.parse((await env.NOTES.get("podcast:meta")) || "null");
+  if (!meta) return `<section class="podcast"><p class="live-stamp">No episode yet.</p></section>`;
+  const when = new Date(meta.created).toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+  const list = meta.stories.map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+  const note = meta.fallback ? ` · backup voice (${escapeHtml(meta.fallback)})` : "";
+  return `<section class="podcast"><h2>${escapeHtml(meta.title)}</h2><p class="live-stamp">${escapeHtml(when)} ET${note}</p>
+<audio controls preload="metadata" src="/podcast.mp3?v=${encodeURIComponent(meta.created)}" style="width:100%"></audio>
+${list ? `<details><summary>Stories in this episode</summary><ul>${list}</ul></details>` : ""}</section>`;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(refreshFeeds(env));
   },
 
   async fetch(request, env) {
-    const id = new URL(request.url).pathname.slice(1);
+    const path = new URL(request.url).pathname;
+    if (path === "/api/feeds" || path === "/api/podcast") {
+      if (!(await checkApiToken(env, request))) return jsonResponse({ error: "unauthorized" }, 401);
+      if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
+      if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
+      return jsonResponse({ error: "method not allowed" }, 405);
+    }
+    if (path === "/podcast.mp3") {
+      if (!(await hasSession(env, request))) return text("Login required", 401);
+      return serveAudio(env, request);
+    }
+
+    const id = path.slice(1);
     if (id === "logout") {
       return new Response("Locked.", { status: 200, headers: { ...PAGE_HEADERS, "Content-Type": "text/plain; charset=utf-8", "Set-Cookie": cookieHeader("", 0) } });
     }
@@ -316,7 +509,9 @@ export default {
     if (!(await hasSession(env, request))) return html(loginPage(), 200);
     const page = await env.NOTES.get(`page:${id}`);
     if (page === null) return text("Not found", 404);
-    const body = page.includes("<!--LIVE:feeds-->") ? page.replace("<!--LIVE:feeds-->", await renderFeeds(env)) : page;
+    let body = page;
+    if (body.includes("<!--LIVE:podcast-->")) body = body.replace("<!--LIVE:podcast-->", await renderPodcast(env));
+    if (body.includes("<!--LIVE:feeds-->")) body = body.replace("<!--LIVE:feeds-->", await renderFeeds(env));
     return html(body, 200);
   },
 };

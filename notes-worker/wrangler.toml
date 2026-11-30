@@ -9,3 +9,6 @@ id = "beda257910574b4285c12065eeffa4ba"
 # Refresh live feeds every three hours.
 [triggers]
 crons = ["17 */3 * * *"]
+
+[ai]
+binding = "AI"

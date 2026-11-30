@@ -1,0 +1,11 @@
+name = "nrs-notes"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "beda257910574b4285c12065eeffa4ba"
+
+# Refresh live feeds every three hours.
+[triggers]
+crons = ["17 */3 * * *"]

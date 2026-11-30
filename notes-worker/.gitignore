@@ -1,0 +1,6 @@
+notes/
+.wrangler/
+.password
+.dev.vars
+.totp-secret
+.session-key

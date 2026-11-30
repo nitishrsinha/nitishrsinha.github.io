@@ -41,6 +41,8 @@ Edit `notes/<id>.html`, then `./upload.sh <id>`. Change sources in `FEED_GROUPS`
   plus the full script of the newest.
 - It posts a `"handoff"` field with each episode (up to 6,000 characters): continuing stories and
   what to check next. Stored in the episode meta; never voiced, shown on the page, or put in the feed.
+- A POST with `"edition": "afternoon"` is filed as `<date>-pm`, beside that day's morning episode
+  (an afternoon summary); `/api/memory` reports each edition's `edition`.
 - Feedback lives in KV `briefing:feedback`: `./feedback.sh show`, `./feedback.sh set feedback.txt`,
   `./feedback.sh clear`.
 

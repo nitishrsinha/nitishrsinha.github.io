@@ -421,6 +421,8 @@ async function apiPodcast(env, request) {
         .filter((s) => s.title && /^https?:\/\//.test(s.link))
     : [];
   // Notes for the next run (continuing stories, what to check). Kept in meta, never shown or voiced.
+  // "afternoon" files the episode as <date>-pm so it sits beside that morning's edition.
+  const edition = body && body.edition === "afternoon" ? "afternoon" : "morning";
   const handoff = typeof (body && body.handoff) === "string" ? body.handoff.trim().slice(0, MAX_HANDOFF) : "";
 
   const parts = [];
@@ -455,9 +457,9 @@ async function apiPodcast(env, request) {
 
   const voice = provider === "google" ? GOOGLE_VOICE : `${CF_TTS_MODEL} ${CF_TTS_SPEAKER}`;
   const googleUsed = provider === "google" ? usedBefore + sentChars : usedBefore;
-  const meta = { title, created: new Date().toISOString(), stories, chars: script.length, bytes: total, chunks: parts.length, voice,
+  const meta = { title, edition, created: new Date().toISOString(), stories, chars: script.length, bytes: total, chunks: parts.length, voice,
     fallback: fallbackReason || null, handoff: handoff || null, google_chars_this_month: googleUsed, google_monthly_cap: GOOGLE_MONTHLY_CHARS };
-  await saveEpisode(env, episodeId(meta.created), audio.buffer, script, meta);
+  await saveEpisode(env, episodeId(meta.created) + (edition === "afternoon" ? "-pm" : ""), audio.buffer, script, meta);
   return jsonResponse({ ok: true, ...meta });
 }
 
@@ -470,7 +472,7 @@ async function apiMemory(env, url) {
   const editions = (await Promise.all(ids.map(async (id, i) => {
     const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
     if (!meta) return null;
-    const e = { date: id, title: meta.title, created: meta.created, stories: meta.stories || [], handoff: meta.handoff || null };
+    const e = { date: id, edition: meta.edition || "morning", title: meta.title, created: meta.created, stories: meta.stories || [], handoff: meta.handoff || null };
     if (i === 0) e.script = (await env.NOTES.get(`ep:${id}:script`)) || "";
     return e;
   }))).filter(Boolean);
@@ -479,7 +481,7 @@ async function apiMemory(env, url) {
 
 // ---- Episode archive: ep:<YYYY-MM-DD>:{audio,script,meta}, index in podcast:index ----
 const KEEP_EPISODES = 30;
-const EPISODE_ID = /^\d{4}-\d{2}-\d{2}$/;
+const EPISODE_ID = /^\d{4}-\d{2}-\d{2}(?:-pm)?$/;
 
 function episodeId(iso) {
   // Date in New York, so a 6 AM run and a late-night rerun of the same morning share an id.
@@ -697,7 +699,7 @@ async function renderListeners(env) {
 }
 
 async function handleFeed(env, request, url, ctx) {
-  const m = url.pathname.match(/^\/feed\/([A-Za-z0-9_-]+)(?:\.xml|\/(\d{4}-\d{2}-\d{2})\.mp3)$/);
+  const m = url.pathname.match(/^\/feed\/([A-Za-z0-9_-]+)(?:\.xml|\/(\d{4}-\d{2}-\d{2}(?:-pm)?)\.mp3)$/);
   if (!m || !(await listenerFor(env, m[1]))) return text("Not found", 404);
   if (m[2]) {
     const res = await serveAudio(env, request, m[2]);
@@ -746,7 +748,7 @@ export default {
     if (path.startsWith("/feed/") && (request.method === "GET" || request.method === "HEAD")) {
       return handleFeed(env, request, new URL(request.url), ctx);
     }
-    const ep = path.match(/^\/podcast(?:\/(\d{4}-\d{2}-\d{2}))?\.mp3$/);
+    const ep = path.match(/^\/podcast(?:\/(\d{4}-\d{2}-\d{2}(?:-pm)?))?\.mp3$/);
     if (ep) {
       if (!(await hasSession(env, request))) return text("Login required", 401);
       return serveAudio(env, request, ep[1]);

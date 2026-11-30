@@ -23,3 +23,24 @@ npx wrangler@4 deploy
 ## Editing
 
 Edit `notes/<id>.html`, then `./upload.sh <id>`. Change sources in `FEED_GROUPS`, then `npx wrangler@4 deploy`.
+
+## Daily podcast
+
+- A scheduled Claude Code routine ("Morning briefing podcast", 6:07 AM New York) reads
+  `GET /api/feeds`, writes a script and posts it to `POST /api/podcast`
+  (`Authorization: Bearer` the token in `.podcast-token`).
+- The worker voices it with Google Cloud Text-to-Speech (Chirp 3 HD, Charon) using
+  `GOOGLE_TTS_KEY`, capped at `GOOGLE_MONTHLY_CHARS` per month; past the cap, or on a
+  Google error, the episode uses Workers AI Aura-1 instead.
+- The last 30 episodes are kept (`ep:<date>:*`, `podcast:index`) and shown on the page.
+
+## Private podcast feed
+
+Each listener gets a secret feed link to add to a podcast app (Apple Podcasts:
+Library → Follow a Show by URL; Overcast; Pocket Casts).
+
+```bash
+./listeners.sh add "Name"      # prints the person's feed link
+./listeners.sh list
+./listeners.sh remove "Name"   # their link stops working within about a minute
+```

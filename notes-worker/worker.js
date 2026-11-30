@@ -5,7 +5,8 @@
  *             (uploaded from notes/<id>.html by ./upload.sh <id>); otherwise a login form.
  * POST /<id>  password + 6-digit authenticator code -> 12-hour session cookie.
  * GET  /logout clears the cookie.
- * GET  /podcast.mp3 or /podcast/<YYYY-MM-DD>.mp3 (session) episode audio; GET /api/feeds and POST /api/podcast
+ * GET  /podcast.mp3 or /podcast/<YYYY-MM-DD>.mp3 (session) episode audio;
+ * GET  /feed/<listener token>.xml and /feed/<token>/<date>.mp3: private podcast feed; GET /api/feeds and POST /api/podcast
  *      (Authorization: Bearer PODCAST_TOKEN) for the scheduled podcast run.
  * <!--LIVE:feeds--> in a page is replaced by the newest items from FEED_GROUPS,
  * cached in KV as feeds:latest.
@@ -514,6 +515,81 @@ async function episodeHtml(env, id, { latest }) {
   return `<details class="past-episode"><summary>${escapeHtml(meta.title)}</summary><p class="live-stamp">${escapeHtml(when)} ET${note}</p>${audio}${stories}${textBlock}</details>`;
 }
 
+
+// ---- Private podcast feed --------------------------------------------------------
+// Each listener has a secret token stored as listener:<token> = {"name": ...}
+// (managed with ./listeners.sh). Podcast apps subscribe to /feed/<token>.xml and
+// fetch audio from /feed/<token>/<date>.mp3. Unknown tokens get a plain 404.
+
+const FEED_TITLE = "Morning Briefing";
+const FEED_DESCRIPTION = "A daily ten-minute briefing on banking regulation, sanctions and export controls, the Federal Reserve, digital assets, and AI in finance. Produced automatically from public sources.";
+const TOKEN_PATTERN = /^[A-Za-z0-9_-]{20,64}$/;
+
+async function listenerFor(env, token) {
+  if (!TOKEN_PATTERN.test(token)) return null;
+  return JSON.parse((await env.NOTES.get(`listener:${token}`)) || "null");
+}
+
+function rfc822(iso) {
+  return new Date(iso).toUTCString();
+}
+
+function cdata(s) {
+  return `<![CDATA[${String(s).replace(/]]>/g, "]]]]><![CDATA[>")}]]>`;
+}
+
+async function renderFeed(env, origin, token) {
+  const index = await loadIndex(env);
+  const items = [];
+  for (const id of index) {
+    const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
+    if (!meta) continue;
+    const script = (await env.NOTES.get(`ep:${id}:script`)) || "";
+    const stories = (meta.stories || []).map((s) => `<li><a href="${escapeHtml(s.link)}">${escapeHtml(s.title)}</a></li>`).join("");
+    const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
+    const notes = `${stories ? `<p><strong>Stories</strong></p><ul>${stories}</ul>` : ""}${paras ? `<p><strong>Text</strong></p>${paras}` : ""}`;
+    const summary = (meta.stories || []).map((s) => s.title).join(" · ");
+    const seconds = Math.round((meta.bytes * 8) / 32000); // Google MP3 is 32 kbps mono
+    items.push(`<item>
+<title>${escapeHtml(meta.title)}</title>
+<guid isPermaLink="false">${escapeHtml(id)}</guid>
+<pubDate>${rfc822(meta.created)}</pubDate>
+<enclosure url="${origin}/feed/${token}/${id}.mp3" length="${meta.bytes}" type="audio/mpeg"/>
+<itunes:duration>${seconds}</itunes:duration>
+<itunes:summary>${cdata(summary)}</itunes:summary>
+<description>${cdata(notes)}</description>
+<content:encoded>${cdata(notes)}</content:encoded>
+</item>`);
+  }
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>${escapeHtml(FEED_TITLE)}</title>
+<link>${origin}/</link>
+<description>${escapeHtml(FEED_DESCRIPTION)}</description>
+<language>en-us</language>
+<itunes:author>${escapeHtml(FEED_TITLE)}</itunes:author>
+<itunes:explicit>false</itunes:explicit>
+<itunes:type>episodic</itunes:type>
+<itunes:block>Yes</itunes:block>
+<itunes:category text="News"><itunes:category text="Business News"/></itunes:category>
+${items.join("\n")}
+</channel>
+</rss>`;
+}
+
+async function handleFeed(env, request, url) {
+  const m = url.pathname.match(/^\/feed\/([A-Za-z0-9_-]+)(?:\.xml|\/(\d{4}-\d{2}-\d{2})\.mp3)$/);
+  if (!m || !(await listenerFor(env, m[1]))) return text("Not found", 404);
+  if (m[2]) {
+    const res = await serveAudio(env, request, m[2]);
+    return request.method === "HEAD" ? new Response(null, { status: res.status, headers: res.headers }) : res;
+  }
+  const xml = await renderFeed(env, url.origin, m[1]);
+  const headers = { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "private, max-age=300", "X-Robots-Tag": "noindex, nofollow" };
+  return new Response(request.method === "HEAD" ? null : xml, { status: 200, headers });
+}
+
 async function renderPodcast(env) {
   const index = await loadIndex(env);
   if (!index.length) return `<section class="podcast"><p class="live-stamp">No episode yet.</p></section>`;
@@ -537,6 +613,9 @@ export default {
       if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
       return jsonResponse({ error: "method not allowed" }, 405);
+    }
+    if (path.startsWith("/feed/") && (request.method === "GET" || request.method === "HEAD")) {
+      return handleFeed(env, request, new URL(request.url));
     }
     const ep = path.match(/^\/podcast(?:\/(\d{4}-\d{2}-\d{2}))?\.mp3$/);
     if (ep) {

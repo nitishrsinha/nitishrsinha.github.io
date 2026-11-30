@@ -1,0 +1,322 @@
+/**
+ * nrs-notes: private pages behind a password, with live feed sections.
+ *
+ * GET  /<id>  with a valid session cookie -> the HTML page stored at page:<id>
+ *             (uploaded from notes/<id>.html by ./upload.sh <id>); otherwise a login form.
+ * POST /<id>  password + 6-digit authenticator code -> 12-hour session cookie.
+ * GET  /logout clears the cookie.
+ * <!--LIVE:feeds--> in a page is replaced by the newest items from FEED_GROUPS,
+ * cached in KV as feeds:latest.
+ *
+ * Cron: refreshes feeds:latest every three hours (wrangler.toml).
+ *
+ * Secrets: PAGE_PASSWORD, TOTP_SECRET (base32), SESSION_KEY (random hex)
+ * Binding: NOTES - KV namespace: page:<id>, feeds:latest, fails:<ip>, used:<totp step>
+ */
+
+const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const MAX_FAILS_PER_IP = 10; // per FAIL_TTL_SECONDS
+const FAIL_TTL_SECONDS = 900;
+const SESSION_SECONDS = 12 * 60 * 60;
+const COOKIE = "s";
+const PAGE_HEADERS = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+};
+
+function timingSafeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function text(body, status) {
+  return new Response(body, { status, headers: { ...PAGE_HEADERS, "Content-Type": "text/plain; charset=utf-8" } });
+}
+
+// ---- TOTP (RFC 6238: SHA-1, 6 digits, 30 s) ----------------------------------
+
+function base32Decode(str) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0, value = 0;
+  const out = [];
+  for (const ch of str.replace(/=+$/, "").toUpperCase()) {
+    const idx = alphabet.indexOf(ch);
+    if (idx < 0) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return new Uint8Array(out);
+}
+
+async function totpAt(secret, counter) {
+  const key = await crypto.subtle.importKey("raw", base32Decode(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+  const msg = new ArrayBuffer(8);
+  new DataView(msg).setBigUint64(0, BigInt(counter));
+  const h = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const o = h[19] & 15;
+  const n = ((h[o] & 127) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3];
+  return String(n % 1e6).padStart(6, "0");
+}
+
+// Accepts the current code or one step either side; each step's code works once.
+async function checkTotp(env, code) {
+  if (!/^\d{6}$/.test(code) || !env.TOTP_SECRET) return false;
+  const now = Math.floor(Date.now() / 30000);
+  for (const c of [now, now - 1, now + 1]) {
+    if (timingSafeEqual(await totpAt(env.TOTP_SECRET, c), code)) {
+      if (await env.NOTES.get(`used:${c}`)) return false;
+      await env.NOTES.put(`used:${c}`, "1", { expirationTtl: 180 });
+      return true;
+    }
+  }
+  return false;
+}
+
+// ---- Session cookie: "<expiry>.<HMAC(SESSION_KEY, expiry)>" ------------------
+
+async function sign(env, data) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.SESSION_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
+  return btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function makeSession(env) {
+  const exp = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
+  return `${exp}.${await sign(env, `v1.${exp}`)}`;
+}
+
+async function hasSession(env, request) {
+  if (!env.SESSION_KEY) return false;
+  const m = String(request.headers.get("Cookie") || "").match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
+  if (!m) return false;
+  const [exp, sig] = m[1].split(".");
+  if (!/^\d+$/.test(exp || "") || +exp < Date.now() / 1000) return false;
+  return timingSafeEqual(sig || "", await sign(env, `v1.${exp}`));
+}
+
+function cookieHeader(value, maxAge) {
+  return `${COOKIE}=${value}; Max-Age=${maxAge}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+}
+
+// ---- Login ----------------------------------------------------------------------
+
+function loginPage(message = "") {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Notes</title><style>
+:root{--bg:#fbfaf7;--fg:#1f2328;--muted:#5d6670;--line:#d8d3c9;--btn:#1f2328;--btnfg:#fff;--err:#b42318}
+@media (prefers-color-scheme:dark){:root{--bg:#16181b;--fg:#e6e3dd;--muted:#a0a7ae;--line:#3a3f46;--btn:#e6e3dd;--btnfg:#16181b;--err:#f97066}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding:16px}
+form{width:100%;max-width:300px;display:grid;gap:12px}label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg)}
+button{font:inherit;padding:10px;border:0;border-radius:8px;background:var(--btn);color:var(--btnfg);cursor:pointer}
+.err{color:var(--err);font-size:.9rem;margin:0}
+</style></head><body><form method="post">
+<label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+<label>Code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+${message ? `<p class="err">${message}</p>` : ""}<button type="submit">Open</button></form></body></html>`;
+}
+
+function html(body, status, extra = {}) {
+  return new Response(body, { status, headers: { ...PAGE_HEADERS, ...extra } });
+}
+
+async function handleLogin(env, request, id) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const failKey = `fails:${ip}`;
+  const fails = parseInt((await env.NOTES.get(failKey)) || "0", 10);
+  if (fails >= MAX_FAILS_PER_IP) return html(loginPage("Too many attempts. Try again in 15 minutes."), 429);
+
+  const form = await request.formData().catch(() => null);
+  const password = String((form && form.get("password")) || "");
+  const code = String((form && form.get("code")) || "").trim();
+  const passwordOk = Boolean(env.PAGE_PASSWORD) && password.length > 0 && timingSafeEqual(password, env.PAGE_PASSWORD);
+  const codeOk = passwordOk && (await checkTotp(env, code)); // only spend a code once the password is right
+  if (!passwordOk || !codeOk) {
+    await env.NOTES.put(failKey, String(fails + 1), { expirationTtl: FAIL_TTL_SECONDS });
+    return html(loginPage("Wrong password or code."), 401);
+  }
+  return new Response(null, {
+    status: 303,
+    headers: { Location: `/${id}`, "Set-Cookie": cookieHeader(await makeSession(env), SESSION_SECONDS), "Cache-Control": "no-store" },
+  });
+}
+
+// ---- Live "Staying current" feeds for private pages -------------------------
+// The cron trigger refreshes these into KV (feeds:latest); GET /<id> replaces
+// <!--LIVE:feeds--> in the stored page with the newest items per source.
+
+const FR = "https://www.federalregister.gov/api/v1/documents.rss?conditions%5Bagencies%5D%5B%5D=";
+const FEED_GROUPS = [
+  { name: "CRS", use: "Neutral primers on IEEPA, ECRA, CFIUS, Fed structure and digital assets",
+    home: "https://www.everycrsreport.com/",
+    feeds: [{ label: "CRS reports", url: "https://www.everycrsreport.com/rss.xml", filter: true }] },
+  { name: "GAO and CBO", use: "Agency oversight findings; cost estimates for bills",
+    home: "https://www.gao.gov/",
+    feeds: [{ label: "GAO", url: "https://www.gao.gov/rss/reports.xml", filter: true },
+            { label: "CBO", url: "https://www.cbo.gov/publications/all/rss.xml", filter: true }] },
+  { name: "Treasury/OFAC and Commerce/BIS", use: "Sanctions designations, Entity List changes, export-control rules",
+    home: "https://ofac.treasury.gov/recent-actions",
+    feeds: [{ label: "OFAC (Federal Register)", url: FR + "foreign-assets-control-office" },
+            { label: "BIS (Federal Register)", url: FR + "industry-and-security-bureau" }] },
+  { name: "Fed, FDIC, OCC", use: "SR letters, proposed rules, Financial Stability Report, testimony",
+    home: "https://www.federalreserve.gov/supervisionreg/srletters/srletters.htm",
+    feeds: [{ label: "Fed banking regulation", url: "https://www.federalreserve.gov/feeds/press_bcreg.xml" },
+            { label: "FDIC (Federal Register)", url: FR + "federal-deposit-insurance-corporation" },
+            { label: "OCC", url: "https://www.occ.gov/rss/occ_news.xml" }] },
+  { name: "Senate Banking hearings", use: "Witness testimony and memos from both sides",
+    home: "https://www.banking.senate.gov/hearings",
+    feeds: [{ label: "Hearings", url: "https://www.banking.senate.gov/rss/feeds/?type=hearings" }] },
+  { name: "ABA Banking Journal; Politico Morning Money", use: "Daily regulatory and Hill news",
+    home: "https://bankingjournal.aba.com/",
+    feeds: [{ label: "ABA Banking Journal", url: "https://bankingjournal.aba.com/feed/" },
+            { label: "Morning Money", url: "https://rss.politico.com/morningmoney.xml" }] },
+];
+const LINK_ONLY = [
+  { name: "FSOC annual report; OFR", use: "System-wide risk assessment",
+    links: [["FSOC", "https://home.treasury.gov/policy-issues/financial-markets-financial-institutions-and-fiscal-service/fsoc/studies-and-reports/annual-reports"],
+            ["OFR", "https://www.financialresearch.gov/"]] },
+  { name: "PIIE", use: "Chad Bown's tariff and export-control timelines; Trade Talks podcast",
+    links: [["PIIE", "https://www.piie.com/research/latest"], ["Trade Talks", "https://www.piie.com/experts/senior-research-staff/chad-p-bown"]] },
+  { name: "CSIS; CNAS", use: "Export-control and sanctions analysis",
+    links: [["CSIS Economic Security", "https://www.csis.org/programs/economic-security-and-technology-department"],
+            ["CNAS Energy, Economics & Security", "https://www.cnas.org/research/energy-economics-and-security"]] },
+  { name: "CFR, Follow the Money (Setser)", use: "Dollar, reserves, capital flows",
+    links: [["Follow the Money", "https://www.cfr.org/blog/follow-the-money"]] },
+];
+const ITEMS_PER_FEED = 3;
+// Broad feeds (CRS, GAO, CBO) keep only items on the committee's beat. Matches
+// accumulate across refreshes, so a quiet day still shows the last relevant items.
+const TOPIC_PATTERN = /\b(banks?|banking|financ(e|ial)|federal reserve|monetary|inflation|interest rates?|treasury|debt limit|national debt|dollar|currenc(y|ies)|sanctions?|ofac|export controls?|entity list|cfius|ieepa|tariffs?|trade (policy|agreements?|deficits?|war)|semiconductors?|chips?|crypto\w*|digital assets?|stablecoins?|payments? (system|stablecoin)s?|deposit insurance|deposits|mortgages?|housing finance|credit|securities|capital markets?|fdic|occ|cfpb|fsoc|artificial intelligence|ai)\b/i;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function decodeXml(s) {
+  return String(s)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+    // Second pass for double-escaped entities such as &amp;#x2019;
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/\s+/g, " ").trim();
+}
+
+function tag(block, name) {
+  const m = block.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, "i"));
+  return m ? decodeXml(m[1]) : "";
+}
+
+function parseFeed(xml, filter) {
+  const blocks = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || [];
+  return blocks.map((b) => {
+    let link = tag(b, "link");
+    if (!link) {
+      const m = b.match(/<link[^>]*href="([^"]+)"/i);
+      link = m ? m[1].replace(/&amp;/g, "&") : "";
+    }
+    const raw = tag(b, "pubDate") || tag(b, "dc:date") || tag(b, "published") || tag(b, "updated");
+    const t = Date.parse(raw);
+    return { title: tag(b, "title"), link, date: Number.isNaN(t) ? null : new Date(t).toISOString() };
+  }).filter((x) => x.title && /^https?:\/\//.test(x.link) && (!filter || TOPIC_PATTERN.test(x.title)));
+}
+
+function newest(list) {
+  const seen = new Set();
+  return list
+    .filter((x) => (seen.has(x.link) ? false : seen.add(x.link)))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+    .slice(0, ITEMS_PER_FEED);
+}
+
+async function refreshFeeds(env) {
+  const old = JSON.parse((await env.NOTES.get("feeds:latest")) || "{}");
+  const items = old.items || {};
+  const feeds = FEED_GROUPS.flatMap((g) => g.feeds);
+  await Promise.all(feeds.map(async ({ url, filter }) => {
+    try {
+      const res = await fetch(url, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; feed-reader)", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
+        cf: { cacheTtl: 0 },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const xml = await res.text();
+      if (!/<(item|entry)[\s>]/i.test(xml)) throw new Error("no items");
+      const parsed = parseFeed(xml, filter);
+      const merged = filter ? newest([...parsed, ...((items[url] && items[url].items) || [])]) : newest(parsed);
+      items[url] = { ok: true, items: merged, checked: new Date().toISOString() };
+    } catch (e) {
+      // Keep the last good items; just mark the failure.
+      items[url] = { ...(items[url] || { items: [] }), ok: false, error: String(e.message || e) };
+    }
+  }));
+  await env.NOTES.put("feeds:latest", JSON.stringify({ updated: new Date().toISOString(), items }));
+}
+
+function fmtDate(iso) {
+  return iso ? new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }) : "";
+}
+
+async function renderFeeds(env) {
+  if ((await env.NOTES.get("feeds:latest")) === null) await refreshFeeds(env); // first view before any cron run
+  const data = JSON.parse((await env.NOTES.get("feeds:latest")) || "{}");
+  const items = data.items || {};
+  let html = `<p class="live-stamp">Live feeds, refreshed every three hours. Last refresh: ${
+    data.updated ? escapeHtml(new Date(data.updated).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "America/New_York" })) + " ET" : "not yet"
+  }.</p>`;
+  for (const g of FEED_GROUPS) {
+    html += `<section class="live-group"><h3><a href="${escapeHtml(g.home)}">${escapeHtml(g.name)}</a></h3><p class="live-use">${escapeHtml(g.use)}</p>`;
+    for (const f of g.feeds) {
+      const entry = items[f.url];
+      html += `<div class="live-feed"><div class="live-label">${escapeHtml(f.label)}${entry && !entry.ok ? ' <span class="live-warn">(feed unavailable; showing last items)</span>' : ""}</div><ul>`;
+      const list = (entry && entry.items) || [];
+      if (!list.length) html += `<li class="live-empty">Nothing fetched yet.</li>`;
+      for (const it of list) {
+        html += `<li><span class="live-date">${escapeHtml(fmtDate(it.date))}</span> <a href="${escapeHtml(it.link)}">${escapeHtml(it.title)}</a></li>`;
+      }
+      html += `</ul></div>`;
+    }
+    html += `</section>`;
+  }
+  html += `<section class="live-group"><h3>No feed: check by hand</h3><ul>`;
+  for (const g of LINK_ONLY) {
+    html += `<li><strong>${escapeHtml(g.name)}</strong>: ${escapeHtml(g.use)}. ${g.links.map(([t, u]) => `<a href="${escapeHtml(u)}">${escapeHtml(t)}</a>`).join(" · ")}</li>`;
+  }
+  return html + `</ul></section>`;
+}
+
+export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(refreshFeeds(env));
+  },
+
+  async fetch(request, env) {
+    const id = new URL(request.url).pathname.slice(1);
+    if (id === "logout") {
+      return new Response("Locked.", { status: 200, headers: { ...PAGE_HEADERS, "Content-Type": "text/plain; charset=utf-8", "Set-Cookie": cookieHeader("", 0) } });
+    }
+    if (!ID_PATTERN.test(id)) return text("Not found", 404);
+    if (request.method === "POST") return handleLogin(env, request, id);
+    if (request.method !== "GET") return text("method not allowed", 405);
+
+    if (!(await hasSession(env, request))) return html(loginPage(), 200);
+    const page = await env.NOTES.get(`page:${id}`);
+    if (page === null) return text("Not found", 404);
+    const body = page.includes("<!--LIVE:feeds-->") ? page.replace("<!--LIVE:feeds-->", await renderFeeds(env)) : page;
+    return html(body, 200);
+  },
+};

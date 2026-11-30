@@ -34,6 +34,16 @@ Edit `notes/<id>.html`, then `./upload.sh <id>`. Change sources in `FEED_GROUPS`
   Google error, the episode uses Workers AI Aura-1 instead.
 - The last 30 episodes are kept (`ep:<date>:*`, `podcast:index`) and shown on the page.
 
+## Briefing memory
+
+- The routine starts each run with `GET /api/memory` (same bearer token): today's New York date,
+  standing staffer feedback, and the last 5 editions (`?n=` up to 30) with stories and handoff,
+  plus the full script of the newest.
+- It posts a `"handoff"` field with each episode (up to 6,000 characters): continuing stories and
+  what to check next. Stored in the episode meta; never voiced, shown on the page, or put in the feed.
+- Feedback lives in KV `briefing:feedback`: `./feedback.sh show`, `./feedback.sh set feedback.txt`,
+  `./feedback.sh clear`.
+
 ## Private podcast feed
 
 Each listener gets a secret feed link to add to a podcast app (Apple Podcasts:

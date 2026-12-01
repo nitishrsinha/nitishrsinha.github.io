@@ -334,9 +334,10 @@ const GOOGLE_VOICE = "en-US-Chirp3-HD-Charon";
 const CF_TTS_MODEL = "@cf/deepgram/aura-1";
 const CF_TTS_SPEAKER = "orion";
 const TTS_CHUNK = 1800; // characters per TTS call (Aura caps at 2000; Google at 5000 bytes)
-// Hard monthly cap on characters sent to Google (~$9/month at list price). Past it,
-// episodes use Aura-1 until the next UTC month. Usage is counted in KV tts:google:<YYYY-MM>.
-const GOOGLE_MONTHLY_CHARS = 300000;
+// Hard monthly cap on characters sent to Google. Chirp 3 HD is free for the first 1M
+// characters a month ($30/1M after), so 900k keeps the bill at $0. Past the cap, episodes
+// use Aura-1 until the next UTC month. Usage is counted in KV tts:google:<YYYY-MM>.
+const GOOGLE_MONTHLY_CHARS = 900000;
 
 function googleUsageKey() {
   return `tts:google:${new Date().toISOString().slice(0, 7)}`;

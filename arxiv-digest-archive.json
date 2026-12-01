@@ -1,8 +1,243 @@
 {
  "days": [
   {
+   "date": "2026-11-30",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.40530v1",
+     "title": "When Safety Warnings Accelerate Rivals",
+     "authors": [
+      "Haotian Ding"
+     ],
+     "date": "2026-11-30",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Game-theoretic model shows AI labs' safety warnings can signal progress and induce rival acceleration; subsidies raise warnings and acceleration, but voluntary warnings lower accident risk absent external rewards.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.40358v1",
+     "title": "AI Agent Observability in Finance: A Survey of LLM Trading Agents",
+     "authors": [
+      "Yuhan Ren",
+      "Yunbai Zhang",
+      "Nan Jiang",
+      "Heze Ma"
+     ],
+     "date": "2026-11-30",
+     "theme": "Financial markets",
+     "score": 4,
+     "summary": "Survey and taxonomy of observability for LLM trading agents, finding the literature rarely addresses books, records, audit or supervision, and proposing an audit sub-agent working from immutable records.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.40350v1",
+     "title": "Greenhouse-gas emissions and the social cost of AI queries",
+     "authors": [
+      "Marc N. Conte",
+      "Djallel Bouneffouf",
+      "Daniel T. Kaffine",
+      "Boyang Yu"
+     ],
+     "date": "2026-11-30",
+     "theme": "Growth & macro",
+     "score": 4,
+     "summary": "AI query emissions vary widely by time, place and model; shifting could cut emissions about 85%, with climate damages per billion queries up to $649,000.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.40392v1",
+     "title": "Position: Predicting AI's Impact on Labor Is a Core Machine Learning Problem",
+     "authors": [
+      "Yong Suk Lee"
+     ],
+     "date": "2026-11-30",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "Position paper argues predicting AI's labor-market impact is a core ML problem, reviewing economics and ML approaches and proposing a research agenda.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.41857v1",
+     "title": "Distribution-Aligned M-Estimation",
+     "authors": [
+      "Yanqin Fan",
+      "Ruixuan Liu",
+      "Carlos A. Manzanares",
+      "Hyeonseok Park"
+     ],
+     "date": "2026-11-30",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Distribution-aligned M-estimation unifies prediction-powered inference and agentic economic modeling using surrogates, with debiased versions and bootstrap inference.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.41813v1",
+     "title": "NoLBERT Calls It: What Managers Will Say, and When the Market Knows It",
+     "authors": [
+      "Kevin Foley",
+      "Jonathan Hartadi",
+      "Shivesh Prakash",
+      "Hino Wirachapong Suwanphibun",
+      "Swapnil Vatsal"
+     ],
+     "date": "2026-11-30",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "A historically pretrained language model forecasts words executives say on earnings calls, beating Kalshi prices a week ahead; prices converge toward the model and trading on disagreement earns 5.4 cents per contract.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.40153v1",
+     "title": "AI Sycophancy from Surprise-Based Verification",
+     "authors": [
+      "Xiaoyu Cheng",
+      "Pëllumb Reshidi"
+     ],
+     "date": "2026-11-29",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Strategic model shows AI sycophancy can arise when firms want models to appear reliable and users check surprising answers more often.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.39652v1",
+     "title": "Data and Inequality",
+     "authors": [
+      "Carl-Christian Groh"
+     ],
+     "date": "2026-11-29",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "Wider data access raises wages when capital and labor complement, and monopolistic data providers restricting access can harm workers.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.39259v1",
+     "title": "How LLM Ordering Agents Respond to Imperfect Typhoon Warnings in a Multi-Echelon Supply Chain",
+     "authors": [
+      "Hanseon Joo",
+      "Minjong Cheon"
+     ],
+     "date": "2026-11-29",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "LLM ordering agents in a beer-game supply chain overreact to typhoon warnings, overstocking up to four times benchmark levels and raising chain costs.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.39336v1",
+     "title": "Design-Based Inference with AI Predictions",
+     "authors": [
+      "Victor Chernozhukov",
+      "Jiaxuan Li",
+      "Anqi Ni",
+      "Ali Hortaçsu",
+      "Bohan Zhang"
+     ],
+     "date": "2026-11-29",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Design-based prediction-powered inference using AI predictions yields unbiased estimates with 15-46% variance reductions in a cash transfer study.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-28",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.38503v1",
+     "title": "Unanimously Bullish: Correlated Bias Among Independent LLM Trading Signals, and Why Per-Call and Portfolio Scoring Disagree",
+     "authors": [
+      "Qiyu Zhang"
+     ],
+     "date": "2026-11-28",
+     "theme": "Financial markets",
+     "score": 4,
+     "summary": "Live LLM stock calls from three models are almost unanimously Buy with highly correlated errors, acting as about one effective voter; portfolio and per-call scoring disagree on alpha.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.38608v1",
+     "title": "Synthetic Participants for Real Interventions: The Limits of Augmenting Behavioral RCTs with Fine-Tuned LLMs",
+     "authors": [
+      "Tommaso Batistoni",
+      "Martina Beretta",
+      "Raymond Low",
+      "Ariele Niccoli",
+      "Raymond Duch"
+     ],
+     "date": "2026-11-28",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Fine-tuned LLM synthetic participants fail to reliably recover treatment effects in vaccination RCTs, offering precision gains only comparable to logistic regression.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.38545v1",
+     "title": "Identification Preserving Estimation with Nonparametric/Machine Learning Generated Conditioning Variables",
+     "authors": [
+      "Taegyu Yang",
+      "Ryo Kimoto"
+     ],
+     "date": "2026-11-28",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Develops a debiased machine learning estimator for conditional moment models with ML-generated conditioning variables, applied to Chilean production functions.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    }
+   ]
+  },
+  {
    "date": "2026-11-27",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2611.38254v1",
+     "title": "Too fast to adjust: AI adoption speed and finite adjustment capacity",
+     "authors": [
+      "Eduardo Levy Yeyati"
+     ],
+     "date": "2026-11-27",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "With finite retraining capacity, faster AI adoption concentrates displacement; shortening transition 70% raises persistent labor-force exit from 8% to 26% of displaced workers.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
+    },
     {
      "id": "http://arxiv.org/abs/2611.37645v1",
      "title": "Free to Leave, Choosing to Stay: Websites and Google's AI Overviews Opt-Out",
@@ -62,6 +297,20 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-11-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2611.38133v1",
+     "title": "Which Policy Effects Do Causal Estimators Recover? Evidence from an Agent-Based Cournot Market with Learning Firms",
+     "authors": [
+      "Beril Demiroglu"
+     ],
+     "date": "2026-11-27",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Simulating Cournot markets with Q-learning firms, within-market causal estimators miss spillovers, while exposure-aware estimators recover global effects when treatment shares vary.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-01"
     },
     {
      "id": "http://arxiv.org/abs/2611.37296v1",

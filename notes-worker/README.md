@@ -66,6 +66,8 @@ printf '%s' "$(cat .upload-key)" | npx wrangler@4 secret put UPLOAD_KEY
 
 ## Google Drive exchange (Gemini app, no approval prompts)
 
+The Gemini scheduled task's prompt is kept in `gemini-prompt.txt` (no secrets in it).
+
 Gemini asks before every shell call to an outside URL, but not before using Drive. Drive folder
 **Notes podcast** (shared with the service account, Editor) holds:
 

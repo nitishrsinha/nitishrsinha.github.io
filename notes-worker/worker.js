@@ -561,8 +561,12 @@ async function apiPodcastAudio(env, request, { allowOverwrite = true } = {}) {
   const seconds = Math.round(parseFloat(form.get("seconds")));
   const created = new Date().toISOString();
   const id = episodeId(created) + (edition === "afternoon" ? "-pm" : "");
-  // The upload-key route may only add a new edition, never replace one.
-  if (!allowOverwrite && (await env.NOTES.get(`ep:${id}:meta`))) return jsonResponse({ error: `edition ${id} already exists` }, 409);
+  // The upload-key route adds a new edition; it replaces an existing one only when asked
+  // (replace=true), so a scheduled rerun cannot silently clobber the morning episode.
+  const replace = String(form.get("replace") || "").toLowerCase() === "true";
+  if (!allowOverwrite && !replace && (await env.NOTES.get(`ep:${id}:meta`))) {
+    return jsonResponse({ error: `edition ${id} already exists; send replace=true to overwrite it` }, 409);
+  }
   const meta = {
     title, edition, created, stories,
     chars: script.length,

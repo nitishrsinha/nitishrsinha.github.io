@@ -1,8 +1,134 @@
 {
  "days": [
   {
+   "date": "2026-12-01",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.01082v1",
+     "title": "Artificial Intelligence, Screening, and the Promotion Pipeline",
+     "authors": [
+      "Benson Tsz Kin Leung"
+     ],
+     "date": "2026-12-01",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Model shows generative AI raises junior productivity but obscures talent, so firms may limit AI use; effects on hierarchy shape and manager quality depend on organization type.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.00902v1",
+     "title": "What Is a Capability Lead Worth? Leadership, Demand, and Releases at the AI Frontier",
+     "authors": [
+      "Yukun Zhang",
+      "Qiqi Xu"
+     ],
+     "date": "2026-12-01",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "AI frontier capability leads are small and short-lived; demand rises smoothly with model quality without a first-place premium, leaving little room for escape-competition motives.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.00886v1",
+     "title": "The Limits of Recommender Systems",
+     "authors": [
+      "Mingsheng Zhang"
+     ],
+     "date": "2026-12-01",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Characterizes the consumer surplus and profit pairs achievable by softmax recommender rules under costly search, showing temperature floors shrink attainable welfare.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.02095v1",
+     "title": "Robust treatment estimation with high-dimensional controls",
+     "authors": [
+      "P. Čížek",
+      "V. Čížková"
+     ],
+     "date": "2026-12-01",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Proposes robust double machine learning estimators for treatment effects in partial linear models with high-dimensional controls, resilient to outliers, with consistency and asymptotic normality results.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.01415v1",
+     "title": "Efficient learning using U-statistics with a valid instrumental variable",
+     "authors": [
+      "Shuyuan Chen",
+      "Yifan Cui"
+     ],
+     "date": "2026-12-01",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Extends U-statistic causal estimation to hidden confounding using instrumental variables and debiased machine learning, achieving semiparametric efficiency.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.01493v1",
+     "title": "Prompt-Induced Residual Trajectories: A Schema-Free Framework for Latent Dimension Discovery with Large Language Models",
+     "authors": [
+      "Francesco Corielli"
+     ],
+     "date": "2026-12-01",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Proposes measuring latent text dimensions from LLM residual-stream trajectories rather than discrete labels, for social science and finance text analysis.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.00874v1",
+     "title": "Decision Intelligence Framework: High-Stakes Decision-Making through a Layered Architecture for Governing AI",
+     "authors": [
+      "Ayoub Merimi",
+      "Merieme Askour",
+      "Fatimzahra Melki",
+      "Niama El Moujahid",
+      "Souhail Bakkali",
+      "Abdeljalil Sakat",
+      "Abdessamad Dine"
+     ],
+     "date": "2026-12-01",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Proposes a five-layer governance framework for delegating high-stakes organizational decisions to AI, linking delegation to value, risk and control cost.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    }
+   ]
+  },
+  {
    "date": "2026-11-30",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.00544v1",
+     "title": "Not Worth the Effort: Generative AI and Effort Opacity in Collaborative Work",
+     "authors": [
+      "Sahiba Chopra"
+     ],
+     "date": "2026-11-30",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "AI-assisted code on GitHub gets 25% less detailed feedback and is 30 points more likely rejected, because AI obscures creator effort and reduces reciprocal review.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
+    },
     {
      "id": "http://arxiv.org/abs/2611.40530v1",
      "title": "When Safety Warnings Accelerate Rivals",
@@ -16,6 +142,24 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.00434v1",
+     "title": "Generative-AI Transformation of Banks and Financial Institutions: A Generalised Transformation Model and Its Validation on Open Data",
+     "authors": [
+      "Vasyl Lyashkevych",
+      "Oleg Illiashenko",
+      "Larysa Zomchak",
+      "Maksym Azarov",
+      "Mariia Lyashkevych"
+     ],
+     "date": "2026-11-30",
+     "theme": "Financial markets",
+     "score": 4,
+     "summary": "Proposes a generative-AI transformation model for banks, validated on cross-country readiness data and CFPB complaints, finding capability-based planning near-optimal but less stable.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
     },
     {
      "id": "http://arxiv.org/abs/2611.40358v1",
@@ -64,6 +208,23 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.00113v1",
+     "title": "Regulating Deep Fakes: Legal and Ethical Considerations",
+     "authors": [
+      "Edvinas Meskys",
+      "Aidas Liaudanskas",
+      "Julija Kalpokiene",
+      "Paulius Jurcys"
+     ],
+     "date": "2026-11-30",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Argues deep fakes should not be banned outright but regulated through sanctions, detection technology and economic and legal incentives for market solutions.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-02"
     },
     {
      "id": "http://arxiv.org/abs/2611.41857v1",

@@ -55,8 +55,8 @@ Bearer header, so it has key-in-path routes (keys in `.read-key` / `.upload-key`
 - `GET /r/<read key>/memory` and `/r/<read key>/feeds`: same JSON as `/api/memory`, `/api/feeds`;
   open with Gemini's web fetch, no shell.
 - `POST /u/<upload key>/audio`: same fields as `POST /api/podcast/audio` (multipart `audio` MP3,
-  `script`, `title`, `stories`, `voice`, `seconds`, `handoff`, `edition`). Adds a new edition only:
-  409 if today's already exists. `/api/podcast/audio` with the Bearer token can still replace one.
+  `script`, `title`, `stories`, `voice`, `seconds`, `handoff`, `edition`). Returns 409 if
+  today's edition already exists, unless the request includes `replace=true` (for test reruns).
 - A wrong key returns 404 and counts toward the per-IP lockout.
 
 ```bash

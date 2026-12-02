@@ -46,6 +46,24 @@ Edit `notes/<id>.html`, then `./upload.sh <id>`. Change sources in `FEED_GROUPS`
 - Feedback lives in KV `briefing:feedback`: `./feedback.sh show`, `./feedback.sh set feedback.txt`,
   `./feedback.sh clear`.
 
+## Gemini app upload (two hosts, no Authorization header)
+
+The Gemini app renders the episode itself and asks before any shell command that sends a
+Bearer header, so it has key-in-path routes (keys in `.read-key` / `.upload-key`, secrets
+`READ_KEY` / `UPLOAD_KEY`):
+
+- `GET /r/<read key>/memory` and `/r/<read key>/feeds`: same JSON as `/api/memory`, `/api/feeds`;
+  open with Gemini's web fetch, no shell.
+- `POST /u/<upload key>/audio`: same fields as `POST /api/podcast/audio` (multipart `audio` MP3,
+  `script`, `title`, `stories`, `voice`, `seconds`, `handoff`, `edition`). Adds a new edition only:
+  409 if today's already exists. `/api/podcast/audio` with the Bearer token can still replace one.
+- A wrong key returns 404 and counts toward the per-IP lockout.
+
+```bash
+printf '%s' "$(cat .read-key)" | npx wrangler@4 secret put READ_KEY
+printf '%s' "$(cat .upload-key)" | npx wrangler@4 secret put UPLOAD_KEY
+```
+
 ## Private podcast feed
 
 Each listener gets a secret feed link to add to a podcast app (Apple Podcasts:

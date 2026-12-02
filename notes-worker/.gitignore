@@ -6,3 +6,5 @@ notes/
 .session-key
 .podcast-token
 .google-tts-key
+.read-key
+.upload-key

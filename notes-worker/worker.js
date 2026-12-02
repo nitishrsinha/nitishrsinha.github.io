@@ -384,6 +384,37 @@ async function checkApiToken(env, request) {
   return false;
 }
 
+// Key-in-path routes for agents whose shell asks before sending an Authorization header
+// (the Gemini app): GET /r/<READ_KEY>/memory|feeds can be opened with a web-fetch tool,
+// POST /u/<UPLOAD_KEY>/audio adds a new edition (never replaces one). Each key does one job.
+const KEY_ROUTE = /^\/(r|u)\/([A-Za-z0-9_-]{20,64})\/(memory|feeds|audio)$/;
+
+async function checkPathKey(env, request, given, secret) {
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const failKey = `fails:${ip}`;
+  const fails = parseInt((await env.NOTES.get(failKey)) || "0", 10);
+  if (fails >= MAX_FAILS_PER_IP) return false;
+  if (secret && timingSafeEqual(given, secret)) return true;
+  await env.NOTES.put(failKey, String(fails + 1), { expirationTtl: FAIL_TTL_SECONDS });
+  return false;
+}
+
+async function handleKeyRoute(env, request, url, m) {
+  const [, kind, key, what] = m;
+  const notFound = () => jsonResponse({ error: "not found" }, 404);
+  if (kind === "r" && what !== "audio" && request.method === "GET") {
+    if (!(await checkPathKey(env, request, key, env.READ_KEY))) return notFound();
+    const res = what === "memory" ? await apiMemory(env, url) : await apiFeeds(env);
+    res.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return res;
+  }
+  if (kind === "u" && what === "audio" && request.method === "POST") {
+    if (!(await checkPathKey(env, request, key, env.UPLOAD_KEY))) return notFound();
+    return apiPodcastAudio(env, request, { allowOverwrite: false });
+  }
+  return notFound();
+}
+
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body, null, 1), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
@@ -490,6 +521,61 @@ async function apiMemory(env, url) {
   return jsonResponse({ today: episodeId(new Date().toISOString()), feedback: (await env.NOTES.get("briefing:feedback")) || null, editions });
 }
 
+// ---- Pre-rendered episodes (e.g. two-host audio made by the Gemini app) ----
+// POST /api/podcast/audio: multipart with audio (MP3), script, title, stories (JSON array),
+// voice, seconds, handoff, edition; or JSON with audio_base64 and the same fields.
+const MAX_AUDIO_BYTES = 24 * 1024 * 1024;
+
+async function apiPodcastAudio(env, request, { allowOverwrite = true } = {}) {
+  let form, audio;
+  if ((request.headers.get("Content-Type") || "").includes("application/json")) {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body.audio_base64 !== "string") return jsonResponse({ error: "JSON field 'audio_base64' (MP3 as base64) is required" }, 400);
+    try {
+      audio = base64ToBytes(body.audio_base64.replace(/^data:[^,]*,/, "").replace(/\s/g, "")).buffer;
+    } catch {
+      return jsonResponse({ error: "audio_base64 is not valid base64" }, 400);
+    }
+    const rawStories = body.stories;
+    form = { get: (k) => (k === "stories" && rawStories !== undefined && typeof rawStories !== "string" ? JSON.stringify(rawStories) : body[k]) };
+  } else {
+    form = await request.formData().catch(() => null);
+    const file = form && form.get("audio");
+    if (!file || typeof file === "string") return jsonResponse({ error: "multipart field 'audio' (MP3 file) or JSON field 'audio_base64' is required" }, 400);
+    audio = await file.arrayBuffer();
+  }
+  if (!audio.byteLength || audio.byteLength > MAX_AUDIO_BYTES) return jsonResponse({ error: `audio must be 1-${MAX_AUDIO_BYTES} bytes` }, 400);
+  const head = new Uint8Array(audio, 0, Math.min(3, audio.byteLength));
+  const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0);
+  if (!isMp3) return jsonResponse({ error: "audio does not look like an MP3" }, 400);
+
+  const script = String(form.get("script") || "").trim().slice(0, MAX_SCRIPT);
+  const title = String(form.get("title") || "Morning briefing").slice(0, 200);
+  let stories = [];
+  try { stories = JSON.parse(String(form.get("stories") || "[]")); } catch { stories = []; }
+  stories = (Array.isArray(stories) ? stories : []).slice(0, 30)
+    .map((s) => ({ title: String((s && s.title) || "").slice(0, 300), link: String((s && s.link) || "") }))
+    .filter((s) => s.title && /^https?:\/\//.test(s.link));
+  const edition = form.get("edition") === "afternoon" ? "afternoon" : "morning";
+  const handoff = String(form.get("handoff") || "").trim().slice(0, MAX_HANDOFF);
+  const seconds = Math.round(parseFloat(form.get("seconds")));
+  const created = new Date().toISOString();
+  const id = episodeId(created) + (edition === "afternoon" ? "-pm" : "");
+  // The upload-key route may only add a new edition, never replace one.
+  if (!allowOverwrite && (await env.NOTES.get(`ep:${id}:meta`))) return jsonResponse({ error: `edition ${id} already exists` }, 409);
+  const meta = {
+    title, edition, created, stories,
+    chars: script.length,
+    bytes: audio.byteLength,
+    voice: String(form.get("voice") || "uploaded").slice(0, 100),
+    fallback: null,
+    handoff: handoff || null,
+    ...(seconds > 0 && seconds < 6 * 3600 ? { seconds } : {}),
+  };
+  await saveEpisode(env, id, audio, script, meta);
+  return jsonResponse({ ok: true, date: id, ...meta });
+}
+
 // ---- Episode archive: ep:<YYYY-MM-DD>:{audio,script,meta}, index in podcast:index ----
 const KEEP_EPISODES = 30;
 const EPISODE_ID = /^\d{4}-\d{2}-\d{2}(?:-pm)?$/;
@@ -587,7 +673,7 @@ async function renderFeed(env, origin, token) {
     const paras = script.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${escapeHtml(p)}</p>`).join("");
     const notes = `${stories ? `<p><strong>Stories</strong></p><ul>${stories}</ul>` : ""}${paras ? `<p><strong>Text</strong></p>${paras}` : ""}`;
     const summary = (meta.stories || []).map((s) => s.title).join(" · ");
-    const seconds = Math.round((meta.bytes * 8) / 32000); // Google MP3 is 32 kbps mono
+    const seconds = meta.seconds || Math.round((meta.bytes * 8) / 32000); // Google MP3 is 32 kbps mono
     items.push(`<item>
 <title>${escapeHtml(meta.title)}</title>
 <guid isPermaLink="false">${escapeHtml(id)}</guid>
@@ -741,13 +827,16 @@ export default {
 
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/feeds" || path === "/api/podcast" || path === "/api/memory") {
+    if (path === "/api/feeds" || path === "/api/podcast" || path === "/api/memory" || path === "/api/podcast/audio") {
       if (!(await checkApiToken(env, request))) return jsonResponse({ error: "unauthorized" }, 401);
       if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
       if (path === "/api/memory" && request.method === "GET") return apiMemory(env, new URL(request.url));
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
+      if (path === "/api/podcast/audio" && request.method === "POST") return apiPodcastAudio(env, request);
       return jsonResponse({ error: "method not allowed" }, 405);
     }
+    const keyRoute = path.match(KEY_ROUTE);
+    if (keyRoute) return handleKeyRoute(env, request, new URL(request.url), keyRoute);
     if (path === "/artwork.jpg" && (request.method === "GET" || request.method === "HEAD")) {
       // Podcast cover art; public so podcast apps can fetch it.
       const img = await env.NOTES.get("asset:artwork.jpg", { type: "arrayBuffer" });

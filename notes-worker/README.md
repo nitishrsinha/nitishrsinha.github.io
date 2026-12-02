@@ -64,6 +64,27 @@ printf '%s' "$(cat .read-key)" | npx wrangler@4 secret put READ_KEY
 printf '%s' "$(cat .upload-key)" | npx wrangler@4 secret put UPLOAD_KEY
 ```
 
+## Google Drive exchange (Gemini app, no approval prompts)
+
+Gemini asks before every shell call to an outside URL, but not before using Drive. Drive folder
+**Notes podcast** (shared with the service account, Editor) holds:
+
+- `briefing-memory.json`, `briefing-feeds.json`: overwritten by the worker every three hours
+  (and memory again after each import). Same content as `/api/memory` and `/api/feeds`, plus
+  `last_import` (result of the latest outbox import: `status`, `ok`/`error`, `date`, `title`).
+- `outbox/`: Gemini saves `<name>.mp3` and `<name>.json` (`title`, `script`, `stories` array,
+  `voice`, `seconds`, `handoff`, `edition`, `replace`). Every ten minutes the worker imports
+  each new pair with the upload-key rules (409 unless `replace` is true). Saving a pair again
+  re-imports it.
+- File ids are `[vars]` in `wrangler.toml`. A service account has no storage quota, so it only
+  updates files you own; it never creates files.
+- Run a sync now: `curl -X POST -H "Authorization: Bearer $(cat .podcast-token)" .../api/drive/sync`.
+  Errors from the cron are kept in KV `drive:lastError`.
+
+Setup: in the Google Cloud project, enable the Google Drive API, create a service account and a
+JSON key, share the Notes podcast folder with the account's email as Editor, then
+`npx wrangler@4 secret put GDRIVE_SA_KEY < key.json`.
+
 ## Private podcast feed
 
 Each listener gets a secret feed link to add to a podcast app (Apple Podcasts:

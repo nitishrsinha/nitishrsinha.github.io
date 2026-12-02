@@ -6,9 +6,16 @@ compatibility_date = "2026-06-01"
 binding = "NOTES"
 id = "beda257910574b4285c12065eeffa4ba"
 
-# Refresh live feeds every three hours.
+# Refresh live feeds every three hours (FEEDS_CRON in worker.js); every ten minutes,
+# import new episodes from the Drive outbox.
 [triggers]
-crons = ["17 */3 * * *"]
+crons = ["17 */3 * * *", "*/10 * * * *"]
+
+# Drive folder "Notes podcast" (shared with the service account in secret GDRIVE_SA_KEY).
+[vars]
+DRIVE_MEMORY_ID = "1tnj9dwfqCrWXVn5LHk4ZbdE5g-0m8JOA"
+DRIVE_FEEDS_ID = "1izWlFLnuwC-rgaMho9t572FhD2WxZC8F"
+DRIVE_OUTBOX_ID = "1K6GAPSHGCewtRP9FfhmzZQbx2CQL7b29"
 
 [ai]
 binding = "AI"

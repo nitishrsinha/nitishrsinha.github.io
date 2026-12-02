@@ -419,17 +419,21 @@ function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body, null, 1), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 }
 
-async function apiFeeds(env) {
+async function feedsData(env) {
   const data = JSON.parse((await env.NOTES.get("feeds:latest")) || "{}");
   const items = data.items || {};
-  return jsonResponse({
+  return {
     updated: data.updated || null,
     groups: FEED_GROUPS.map((g) => ({
       name: g.name,
       use: g.use,
       feeds: g.feeds.map((f) => ({ label: f.label, items: ((items[f.url] && items[f.url].items) || []) })),
     })),
-  });
+  };
+}
+
+async function apiFeeds(env) {
+  return jsonResponse(await feedsData(env));
 }
 
 // Split on paragraph, then sentence boundaries so each piece stays under TTS_CHUNK.
@@ -509,7 +513,11 @@ async function apiPodcast(env, request) {
 // the latest) and the staffer feedback kept in KV briefing:feedback (./feedback.sh).
 const MAX_HANDOFF = 6000;
 async function apiMemory(env, url) {
-  const n = Math.min(Math.max(parseInt(url.searchParams.get("n") || "5", 10) || 5, 1), KEEP_EPISODES);
+  return jsonResponse(await memoryData(env, parseInt(url.searchParams.get("n") || "5", 10)));
+}
+
+async function memoryData(env, wanted = 5) {
+  const n = Math.min(Math.max(wanted || 5, 1), KEEP_EPISODES);
   const ids = (await loadIndex(env)).slice(0, n);
   const editions = (await Promise.all(ids.map(async (id, i) => {
     const meta = JSON.parse((await env.NOTES.get(`ep:${id}:meta`)) || "null");
@@ -518,7 +526,7 @@ async function apiMemory(env, url) {
     if (i === 0) e.script = (await env.NOTES.get(`ep:${id}:script`)) || "";
     return e;
   }))).filter(Boolean);
-  return jsonResponse({ today: episodeId(new Date().toISOString()), feedback: (await env.NOTES.get("briefing:feedback")) || null, editions });
+  return { today: episodeId(new Date().toISOString()), feedback: (await env.NOTES.get("briefing:feedback")) || null, editions };
 }
 
 // ---- Pre-rendered episodes (e.g. two-host audio made by the Gemini app) ----
@@ -536,18 +544,24 @@ async function apiPodcastAudio(env, request, { allowOverwrite = true } = {}) {
     } catch {
       return jsonResponse({ error: "audio_base64 is not valid base64" }, 400);
     }
-    const rawStories = body.stories;
-    form = { get: (k) => (k === "stories" && rawStories !== undefined && typeof rawStories !== "string" ? JSON.stringify(rawStories) : body[k]) };
+    form = jsonFields(body);
   } else {
     form = await request.formData().catch(() => null);
     const file = form && form.get("audio");
     if (!file || typeof file === "string") return jsonResponse({ error: "multipart field 'audio' (MP3 file) or JSON field 'audio_base64' is required" }, 400);
     audio = await file.arrayBuffer();
   }
-  if (!audio.byteLength || audio.byteLength > MAX_AUDIO_BYTES) return jsonResponse({ error: `audio must be 1-${MAX_AUDIO_BYTES} bytes` }, 400);
+  const { status, body } = await storeEpisode(env, audio, form, { allowOverwrite });
+  return jsonResponse(body, status);
+}
+
+// Shared by the upload routes and the Drive outbox import. form.get(name) returns a field.
+async function storeEpisode(env, audio, form, { allowOverwrite = true } = {}) {
+  const fail = (error, status = 400) => ({ status, body: { error } });
+  if (!audio.byteLength || audio.byteLength > MAX_AUDIO_BYTES) return fail(`audio must be 1-${MAX_AUDIO_BYTES} bytes`);
   const head = new Uint8Array(audio, 0, Math.min(3, audio.byteLength));
   const isMp3 = (head[0] === 0x49 && head[1] === 0x44 && head[2] === 0x33) || (head[0] === 0xff && (head[1] & 0xe0) === 0xe0);
-  if (!isMp3) return jsonResponse({ error: "audio does not look like an MP3" }, 400);
+  if (!isMp3) return fail("audio does not look like an MP3");
 
   const script = String(form.get("script") || "").trim().slice(0, MAX_SCRIPT);
   const title = String(form.get("title") || "Morning briefing").slice(0, 200);
@@ -565,7 +579,7 @@ async function apiPodcastAudio(env, request, { allowOverwrite = true } = {}) {
   // (replace=true), so a scheduled rerun cannot silently clobber the morning episode.
   const replace = String(form.get("replace") || "").toLowerCase() === "true";
   if (!allowOverwrite && !replace && (await env.NOTES.get(`ep:${id}:meta`))) {
-    return jsonResponse({ error: `edition ${id} already exists; send replace=true to overwrite it` }, 409);
+    return fail(`edition ${id} already exists; send replace=true to overwrite it`, 409);
   }
   const meta = {
     title, edition, created, stories,
@@ -577,7 +591,120 @@ async function apiPodcastAudio(env, request, { allowOverwrite = true } = {}) {
     ...(seconds > 0 && seconds < 6 * 3600 ? { seconds } : {}),
   };
   await saveEpisode(env, id, audio, script, meta);
-  return jsonResponse({ ok: true, date: id, ...meta });
+  return { status: 200, body: { ok: true, date: id, ...meta } };
+}
+
+// A JSON body as a form: stories may be an array or a JSON string.
+function jsonFields(body) {
+  return { get: (k) => (k === "stories" && body.stories !== undefined && typeof body.stories !== "string" ? JSON.stringify(body.stories) : body[k]) };
+}
+
+// ---- Google Drive exchange for the Gemini app (no shell calls, so no approval prompts) ----
+// The folder "Notes podcast" is shared with the service account in GDRIVE_SA_KEY (Editor).
+// The worker overwrites briefing-memory.json and briefing-feeds.json (files the user owns:
+// a service account has no storage quota, so it can update files but not create them).
+// Gemini saves <name>.mp3 and <name>.json (title, script, stories, voice, seconds, handoff,
+// edition, replace) in outbox/; the worker imports each new pair and records the result in
+// briefing-memory.json under last_import.
+const FEEDS_CRON = "17 */3 * * *"; // must match wrangler.toml
+const DRIVE_API = "https://www.googleapis.com/drive/v3";
+const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3";
+const DRIVE_DONE_TTL = 3 * 24 * 3600;
+let driveToken = null; // { token, exp } cached per isolate
+
+function b64url(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function googleAccessToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  if (driveToken && driveToken.exp > now + 60) return driveToken.token;
+  const sa = JSON.parse(env.GDRIVE_SA_KEY);
+  const enc = (o) => b64url(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = `${enc({ alg: "RS256", typ: "JWT" })}.${enc({
+    iss: sa.client_email, scope: "https://www.googleapis.com/auth/drive",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
+  })}`;
+  const der = base64ToBytes(sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s/g, ""));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${unsigned}.${b64url(sig)}`,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) throw new Error(`Google token: ${res.status} ${JSON.stringify(data).slice(0, 200)}`);
+  driveToken = { token: data.access_token, exp: now + (data.expires_in || 3600) };
+  return driveToken.token;
+}
+
+async function drive(env, url, init = {}) {
+  const res = await fetch(url, { ...init, headers: { ...(init.headers || {}), Authorization: `Bearer ${await googleAccessToken(env)}` } });
+  if (!res.ok) throw new Error(`Drive ${init.method || "GET"} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res;
+}
+
+async function driveWriteJson(env, fileId, obj) {
+  await drive(env, `${DRIVE_UPLOAD}/files/${fileId}?uploadType=media&supportsAllDrives=true`, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj, null, 1),
+  });
+}
+
+async function driveWriteMemory(env) {
+  const last = JSON.parse((await env.NOTES.get("drive:lastImport")) || "null");
+  await driveWriteJson(env, env.DRIVE_MEMORY_ID, { written: new Date().toISOString(), ...(await memoryData(env)), last_import: last });
+}
+
+async function driveWriteFeeds(env) {
+  await driveWriteJson(env, env.DRIVE_FEEDS_ID, { written: new Date().toISOString(), ...(await feedsData(env)) });
+}
+
+// Import every <name>.json in the outbox that has a matching <name>.mp3 and has not been
+// imported in this version (file id + modifiedTime), so saving the pair again re-imports it.
+async function driveImportOutbox(env) {
+  const q = encodeURIComponent(`'${env.DRIVE_OUTBOX_ID}' in parents and trashed = false`);
+  const list = await (await drive(env, `${DRIVE_API}/files?q=${q}&fields=files(id,name,mimeType,modifiedTime,size)&pageSize=200&orderBy=modifiedTime&supportsAllDrives=true&includeItemsFromAllDrives=true`)).json();
+  const files = list.files || [];
+  const byName = new Map(files.map((f) => [f.name.toLowerCase(), f]));
+  const results = [];
+  for (const meta of files.filter((f) => /\.json$/i.test(f.name))) {
+    const base = meta.name.replace(/\.json$/i, "").toLowerCase();
+    const mp3 = byName.get(`${base}.mp3`);
+    if (!mp3) continue; // audio not uploaded yet; try next tick
+    const doneKey = `drive:done:${meta.id}:${meta.modifiedTime}:${mp3.id}:${mp3.modifiedTime}`;
+    if (await env.NOTES.get(doneKey)) continue;
+    let result;
+    try {
+      const body = JSON.parse(await (await drive(env, `${DRIVE_API}/files/${meta.id}?alt=media`)).text());
+      const audio = await (await drive(env, `${DRIVE_API}/files/${mp3.id}?alt=media`)).arrayBuffer();
+      const { status, body: out } = await storeEpisode(env, audio, jsonFields(body || {}), { allowOverwrite: false });
+      result = { status, ...out };
+    } catch (e) {
+      result = { status: 500, error: String(e.message || e).slice(0, 300) };
+    }
+    const record = { files: [meta.name, mp3.name], at: new Date().toISOString(), ...result };
+    if (record.script !== undefined) delete record.script;
+    delete record.handoff;
+    await env.NOTES.put(doneKey, "1", { expirationTtl: DRIVE_DONE_TTL });
+    await env.NOTES.put("drive:lastImport", JSON.stringify(record));
+    results.push(record);
+  }
+  if (results.length) await driveWriteMemory(env);
+  return results;
+}
+
+async function driveSync(env, { feeds = false } = {}) {
+  if (!env.GDRIVE_SA_KEY || !env.DRIVE_OUTBOX_ID) return { skipped: "Drive not configured" };
+  const out = { imports: await driveImportOutbox(env) };
+  if (feeds) {
+    await driveWriteFeeds(env);
+    await driveWriteMemory(env);
+    out.wrote = ["briefing-feeds.json", "briefing-memory.json"];
+  }
+  return out;
 }
 
 // ---- Episode archive: ep:<YYYY-MM-DD>:{audio,script,meta}, index in podcast:index ----
@@ -826,17 +953,34 @@ async function renderPodcast(env) {
 
 export default {
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(refreshFeeds(env));
+    // Every three hours: refresh feeds, then copy feeds and memory to Drive.
+    // Every ten minutes in the morning window: import any new episode from the Drive outbox.
+    const full = event.cron === FEEDS_CRON;
+    ctx.waitUntil((async () => {
+      if (full) await refreshFeeds(env);
+      try {
+        await driveSync(env, { feeds: full });
+      } catch (e) {
+        await env.NOTES.put("drive:lastError", JSON.stringify({ at: new Date().toISOString(), error: String(e.message || e).slice(0, 300) }));
+      }
+    })());
   },
 
   async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path === "/api/feeds" || path === "/api/podcast" || path === "/api/memory" || path === "/api/podcast/audio") {
+    if (path === "/api/feeds" || path === "/api/podcast" || path === "/api/memory" || path === "/api/podcast/audio" || path === "/api/drive/sync") {
       if (!(await checkApiToken(env, request))) return jsonResponse({ error: "unauthorized" }, 401);
       if (path === "/api/feeds" && request.method === "GET") return apiFeeds(env);
       if (path === "/api/memory" && request.method === "GET") return apiMemory(env, new URL(request.url));
       if (path === "/api/podcast" && request.method === "POST") return apiPodcast(env, request);
       if (path === "/api/podcast/audio" && request.method === "POST") return apiPodcastAudio(env, request);
+      if (path === "/api/drive/sync" && request.method === "POST") {
+        try {
+          return jsonResponse(await driveSync(env, { feeds: true }));
+        } catch (e) {
+          return jsonResponse({ error: String(e.message || e) }, 502);
+        }
+      }
       return jsonResponse({ error: "method not allowed" }, 405);
     }
     const keyRoute = path.match(KEY_ROUTE);

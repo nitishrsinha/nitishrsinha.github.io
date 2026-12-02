@@ -72,7 +72,7 @@ Gemini asks before every shell call to an outside URL, but not before using Driv
 - `briefing-memory.json`, `briefing-feeds.json`: overwritten by the worker every three hours
   (and memory again after each import). Same content as `/api/memory` and `/api/feeds`, plus
   `last_import` (result of the latest outbox import: `status`, `ok`/`error`, `date`, `title`).
-- `outbox/`: Gemini saves `<name>.mp3` and `<name>.json` (`title`, `script`, `stories` array,
+- `outbox/`: Gemini saves `<date>.mp3` and `<date>.json` (New York date; `<date>-pm` for an afternoon edition; other names are skipped) (`title`, `script`, `stories` array,
   `voice`, `seconds`, `handoff`, `edition`, `replace`). Every ten minutes the worker imports
   each new pair with the upload-key rules (409 unless `replace` is true). Saving a pair again
   re-imports it.

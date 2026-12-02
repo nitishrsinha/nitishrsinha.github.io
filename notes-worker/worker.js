@@ -677,10 +677,15 @@ async function driveImportOutbox(env) {
     const doneKey = `drive:done:${meta.id}:${meta.modifiedTime}:${mp3.id}:${mp3.modifiedTime}`;
     if (await env.NOTES.get(doneKey)) continue;
     let result;
-    try {
+    // Only <today>.json / <today>-pm.json publish, so test files and leftovers never become an edition.
+    const today = episodeId(new Date().toISOString());
+    if (base !== today && base !== `${today}-pm`) {
+      result = { status: 400, error: `skipped: files must be named ${today} or ${today}-pm (.mp3 and .json)` };
+    } else try {
       const body = JSON.parse(await (await drive(env, `${DRIVE_API}/files/${meta.id}?alt=media`)).text());
       const audio = await (await drive(env, `${DRIVE_API}/files/${mp3.id}?alt=media`)).arrayBuffer();
-      const { status, body: out } = await storeEpisode(env, audio, jsonFields(body || {}), { allowOverwrite: false });
+      const fields = jsonFields({ ...(body || {}), edition: base.endsWith("-pm") ? "afternoon" : "morning" });
+      const { status, body: out } = await storeEpisode(env, audio, fields, { allowOverwrite: false });
       result = { status, ...out };
     } catch (e) {
       result = { status: 500, error: String(e.message || e).slice(0, 300) };

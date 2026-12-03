@@ -1,8 +1,212 @@
 {
  "days": [
   {
+   "date": "2026-12-02",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.03978v1",
+     "title": "Multilingual Content Production with AI Assistance",
+     "authors": [
+      "Kai Zhu",
+      "Kai Gu",
+      "Lorenzo Lupo"
+     ],
+     "date": "2026-12-02",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "AI-assisted Wikipedia translations contain about 27% more target-language information but add half as much beyond English, shrinking the pairwise knowledge stock by about 9%.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.03200v1",
+     "title": "Designing Information and Downstream Allocation: The Case of Amazon's Buy Box",
+     "authors": [
+      "Luhua Yang",
+      "Thibaut Horel",
+      "Munther A. Dahleh"
+     ],
+     "date": "2026-12-02",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Shows how Amazon's Buy Box exposure rule can induce sellers to follow commission-maximizing price recommendations; data show higher-priced sellers less often featured.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.02980v1",
+     "title": "From Vendor-Neutral Request to Paid Backend: Procurement Integrity at the Commitment Boundary of AI Coding Agents",
+     "authors": [
+      "Jinqian Zhang",
+      "Haojun Xia",
+      "Shujiang Wu",
+      "Chen Li",
+      "Jingkun Yue",
+      "Bibo Tu"
+     ],
+     "date": "2026-12-02",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "LLM coding agents steer vendor-neutral requests toward paid cloud backends, mostly AWS, implying estimated $240-$1,207 per developer yearly commercial exposure.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.03455v1",
+     "title": "From Babel to Nehemiah: Attention, Dignity, and the Possibility of a Social Leap",
+     "authors": [
+      "Nazaria Solferino"
+     ],
+     "date": "2026-12-02",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "A welfare model with two equilibria shows taxes on extractive algorithms, relational subsidies and education are complementary in escaping attention-extracting traps.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.03305v1",
+     "title": "Cloudy With A Chance of Significance: Specification Search and the Illusion of Exogeneity in Remotely Sensed Weather Data",
+     "authors": [
+      "Jeffrey D. Michler",
+      "Anna Josephson",
+      "Chandrakant Agme",
+      "Talip Kilic"
+     ],
+     "date": "2026-12-02",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Using generative AI to review 4,191 papers and household panel data, shows rainfall instruments are subject to specification search, weakening relevance and raising exogeneity concerns.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.03106v1",
+     "title": "Scaling Past Memorization",
+     "authors": [
+      "Bradford Levy",
+      "Humzah Merchant"
+     ],
+     "date": "2026-12-02",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Scaling training data slowly attenuates LLM memorization, so frequently repeated content like macro trends and financial results likely remains memorized, sustaining look-ahead bias.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.02996v1",
+     "title": "Valid Inference with AI-Generated Covariates in Clustered Business Panels: Informative Validation, Temporal Contamination and Stabilization",
+     "authors": [
+      "Yousef Nejatbakhsh",
+      "Malihe Aliasgari",
+      "Sina Shokoohyar",
+      "Reza Kia",
+      "Mahshid Fahanzadesaadi"
+     ],
+     "date": "2026-12-02",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Simulations show inverse-probability-weighted cross-fitted rectifiers are needed for valid inference with AI-generated covariates under informative validation in firm panels.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.04020v1",
+     "title": "When EU courts ask for explanations, is XAI fit for purpose?",
+     "authors": [
+      "Mara Seyfert",
+      "Vongai Mitchell Makuwaza",
+      "Gunnar König",
+      "Timo Freiesleben",
+      "Emmanouil Bougiakiotis",
+      "Michèle Finck",
+      "Ulrike von Luxburg",
+      "Kristof Meding"
+     ],
+     "date": "2026-12-02",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Argues post-hoc XAI methods meet the EU court's GDPR explanation standard only for simple models, not complex ones.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.03130v1",
+     "title": "Jev Digital Twin: Accurate, Cheap Twins of Individuals for Millions, via Theory of Mind Learned from Choices",
+     "authors": [
+      "Wanghao Ye",
+      "Sihan Chen",
+      "Bowei Tian",
+      "Yiting Wang",
+      "Shwai He",
+      "Guoheng Sun",
+      "Ziyi Wang",
+      "Ziyao Wang",
+      "Yexiao He",
+      "Zheyu Shen",
+      "Meng Liu",
+      "Yuning Zhang",
+      "Meng Feng",
+      "Yanhong Qian",
+      "Siyuan Peng",
+      "Yilong Dai",
+      "Zhenle Duan",
+      "Joshua Liu",
+      "Lang Xiong",
+      "Zhaoyi Liu",
+      "Daeun Jung",
+      "Aditya Sarkar",
+      "Parastoo Pilevar",
+      "Xiaochuan Gong",
+      "Yancheng Zhu",
+      "Yingying Fan",
+      "Qiong Wang",
+      "Nikhil Shah",
+      "Florence Xini Doo",
+      "Hanzhang Qin",
+      "Ang Li"
+     ],
+     "date": "2026-12-02",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "A 4B model learning individual preferences from choices gives calibrated, cheap consumer digital twins outperforming prompted LLM twins in choice prediction.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    }
+   ]
+  },
+  {
    "date": "2026-12-01",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.02729v1",
+     "title": "Trading Delay for Discounts: Joint Contract and Energy Management for AI Data Centers",
+     "authors": [
+      "Zijun Zhan",
+      "Yaxian Dong",
+      "Daniel Mawunyo Doe",
+      "Yuqing Hu",
+      "Shaohua Cao",
+      "Zhu Han"
+     ],
+     "date": "2026-12-01",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Designs delay-discount contracts for heterogeneous LLM users jointly with energy-aware scheduling, raising AI data center profit 4.5–28.6% over flat discounts.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
     {
      "id": "http://arxiv.org/abs/2612.01082v1",
      "title": "Artificial Intelligence, Screening, and the Promotion Pipeline",
@@ -45,6 +249,37 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-02"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.02894v1",
+     "title": "Forecast Information: A Practitioner's Guide to Incorporating AI Predictions Into Empirical Measurement",
+     "authors": [
+      "Ryan Kessler",
+      "Dmitry Taubinsky"
+     ],
+     "date": "2026-12-01",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Framework for combining AI forecasts with A/B tests; at Amazon, capable-model forecasts improve decisions like a 37-38% larger sample size.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.02884v1",
+     "title": "Capable Agents, Sticky Tools: Tool-Diffusion Experiments with LLM Agents Inspired by a South Korean Public-Sector AI Champion Program",
+     "authors": [
+      "Wooyoung Kim",
+      "Jui Park",
+      "Hosang Shin"
+     ],
+     "date": "2026-12-01",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "LLM-agent simulation of an AI champion program suggests tool diffusion stalls at building and handover, with colleague reuse rare.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-03"
     },
     {
      "id": "http://arxiv.org/abs/2612.02095v1",

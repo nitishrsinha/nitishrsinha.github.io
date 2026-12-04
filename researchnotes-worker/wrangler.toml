@@ -1,0 +1,7 @@
+name = "nrs-researchnotes"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[[kv_namespaces]]
+binding = "RN"
+id = "c54c6bfbd52c437c9a744a4e3fc7969a"

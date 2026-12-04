@@ -1,0 +1,5 @@
+.wrangler/
+episodes/
+.password
+.totp-secret
+.session-key

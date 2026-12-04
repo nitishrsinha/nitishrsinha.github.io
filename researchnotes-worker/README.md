@@ -17,3 +17,10 @@ npx wrangler@4 deploy                              # after editing worker.js
 ```
 
 Episodes are stored in KV, so each file must be under 25 MB. Podcast apps pick up new episodes on their next refresh.
+
+## Shared login (since 2026-12-04)
+
+`.totp-secret` is the one authenticator key for nrs-notes (`TOTP_SECRET`), nrs-researchnotes (`TOTP_SECRET`) and
+voicememos (`VOICE_TOTP_SECRET`). `.password` is the shared password: nrs-notes and nrs-researchnotes `PAGE_PASSWORD`,
+voicememos `VOICE_PASSWORD_HASH` (pbkdf2_sha256). Change one, change all three.
+The private research pages (research-gate) keep their own authenticator key.

@@ -3,3 +3,4 @@ episodes/
 .password
 .totp-secret
 .session-key
+.sa-key.json

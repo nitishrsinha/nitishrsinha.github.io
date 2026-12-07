@@ -5,3 +5,9 @@ compatibility_date = "2026-06-01"
 [[kv_namespaces]]
 binding = "RN"
 id = "c54c6bfbd52c437c9a744a4e3fc7969a"
+
+[vars]
+DRIVE_FOLDER_ID = "1uVyvpkSlpMbE43cmB31f84ve6G0Zcim9"
+
+[triggers]
+crons = ["*/15 * * * *"]

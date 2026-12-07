@@ -6,17 +6,25 @@ A Cloudflare Worker separate from nrs-notes, with its own KV namespace (binding 
   A login lasts 12 hours; `/logout` ends it. 10 failed logins from one IP lock it out for 15 minutes.
 - `/feed/<token>.xml`: private RSS feed per listener (podcast apps). Unknown tokens get a 404.
 
-Secrets (set once): `PAGE_PASSWORD`, `TOTP_SECRET`, `SESSION_KEY` — `printf '%s' "$(cat .password)" | npx wrangler@4 secret put PAGE_PASSWORD`, etc.
-Rotate `SESSION_KEY` to log out everywhere.
+Episodes are the MP3 files in the Google Drive folder **Research Notes podcast**
+(https://drive.google.com/drive/folders/1uVyvpkSlpMbE43cmB31f84ve6G0Zcim9, id in `wrangler.toml` as `DRIVE_FOLDER_ID`).
+- Add an episode: drop an MP3 into the folder. Remove one: delete it or move it out.
+- The worker re-reads the folder every 15 minutes (cron); **Refresh** on the player page does it at once.
+- Title: the MP3's title tag, else the file name. Episode id (and feed guid): the file name, lowercased.
+- Description: the file's Description in Drive. If its first line is a date (`2026-12-04`), that line sets the
+  episode date instead of the upload time.
+- Duration is read from the MP3 itself. No size limit (files stream from Drive, not KV).
+- Access: a Google Cloud service account (`.sa-key.json`, gitignored) with the folder shared to it as Viewer;
+  the worker only reads. Keep the folder otherwise unshared: anyone who can add files to it can publish.
+
+Secrets (set once): `PAGE_PASSWORD`, `TOTP_SECRET`, `SESSION_KEY`, `GOOGLE_SA_KEY` —
+`printf '%s' "$(cat .password)" | npx wrangler@4 secret put PAGE_PASSWORD`, etc.;
+`npx wrangler@4 secret put GOOGLE_SA_KEY < .sa-key.json`. Rotate `SESSION_KEY` to log out everywhere.
 
 ```bash
-./upload.sh file.mp3 ["Title"] ["Description"]   # add or replace (id comes from the file name; title defaults to the MP3 title tag)
-./remove.sh <episode-id>
 ./listeners.sh add "Name" | list | remove "Name"  # secret feed links
 npx wrangler@4 deploy                              # after editing worker.js
 ```
-
-Episodes are stored in KV, so each file must be under 25 MB. Podcast apps pick up new episodes on their next refresh.
 
 ## Shared login (since 2026-12-04)
 

@@ -11,8 +11,10 @@ Episodes are the MP3 files in the Google Drive folder **Research Notes podcast**
 - Add an episode: drop an MP3 into the folder. Remove one: delete it or move it out.
 - The worker re-reads the folder every 15 minutes (cron); **Refresh** on the player page does it at once.
 - Title: the MP3's title tag, else the file name. Episode id (and feed guid): the file name, lowercased.
-- Description: the file's Description in Drive. If its first line is a date (`2026-12-04`), that line sets the
-  episode date instead of the upload time.
+- Date: start the file name with it, e.g. `2026-12-04 coauthor-catchup-podcast.mp3`; the date is dropped from the
+  id and title, so adding or changing it later keeps the same episode in podcast apps. Without one, the upload time.
+- Description: the file's Description via the Drive API (the Drive web UI no longer shows the field); a first line
+  `YYYY-MM-DD` there also sets the date.
 - Duration is read from the MP3 itself. No size limit (files stream from Drive, not KV).
 - Access: a Google Cloud service account (`.sa-key.json`, gitignored) with the folder shared to it as Viewer;
   the worker only reads. Keep the folder otherwise unshared: anyone who can add files to it can publish.

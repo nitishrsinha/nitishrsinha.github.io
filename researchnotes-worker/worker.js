@@ -305,7 +305,10 @@ async function sync(env) {
     let info = prev && prev.modified === f.modifiedTime && prev.probed ? { title: prev.tagTitle, seconds: prev.seconds } : null;
     const probed = Boolean(info) || (info = await mp3Info(env, f.id, size).catch(() => null)) !== null;
     info = info || { title: "", seconds: 0 };
-    const base = f.name.replace(/\.mp3$/i, "");
+    // A name starting with YYYY-MM-DD dates the episode; the date is not part of its id or title.
+    let base = f.name.replace(/\.mp3$/i, "").trim();
+    const named = base.match(/^(\d{4}-\d{2}-\d{2})[\s_-]+(.+)$/);
+    if (named) base = named[2];
     let id = slug(base) || "episode";
     if (used.has(id)) id = `${id.slice(0, 70)}-${slug(f.id).slice(-8)}`;
     used.add(id);
@@ -313,7 +316,7 @@ async function sync(env) {
     const title = info.title || base.replace(/_/g, " ");
     eps.push({
       id, fileId: f.id, title, tagTitle: info.title, description: text || title, bytes: size,
-      seconds: info.seconds, created: date || f.createdTime, modified: f.modifiedTime, probed,
+      seconds: info.seconds, created: date || (named ? `${named[1]}T12:00:00.000Z` : f.createdTime), modified: f.modifiedTime, probed,
     });
   }
   eps.sort((a, b) => b.created.localeCompare(a.created));

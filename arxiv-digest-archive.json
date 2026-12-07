@@ -1,6 +1,155 @@
 {
  "days": [
   {
+   "date": "2026-12-04",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.07863v1",
+     "title": "LLMs for Reliable and Robust Emotion Annotations in Financial Corpora",
+     "authors": [
+      "Jamshed Kaikaus",
+      "Robert J. Brunner"
+     ],
+     "date": "2026-12-04",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Develops a GPT-4o explanation-driven framework for emotion annotation of earnings calls, finding low-temperature settings give stable, grounded labels.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.07806v1",
+     "title": "Verifiable Task Lifecycles for Autonomous Economic Agents Using Distributed Ledgers",
+     "authors": [
+      "Felix Härer"
+     ],
+     "date": "2026-12-04",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Proposes a distributed-ledger task lifecycle letting autonomous AI agents make verifiable, policy-constrained payments and service purchases, implemented with x402 payments.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-07"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.07500v1",
+     "title": "Three Types of Cost-Aware LLM Routing",
+     "authors": [
+      "Guannan Lai",
+      "Gelin Bian",
+      "Jun-Peng Jiang",
+      "Han-Jia Ye"
+     ],
+     "date": "2026-12-04",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "Classifies cost-aware LLM routing into marginal, individual and aggregate cost types from an economic perspective and shows methods differ in meeting specific cost objectives.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-07"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.05866v1",
+     "title": "The Consensus Trap: LLM-Driven Algorithmic Trading, Crowding, and Fragility in Digital Asset Markets",
+     "authors": [
+      "Yiyao Yang"
+     ],
+     "date": "2026-12-03",
+     "theme": "Financial markets",
+     "score": 5,
+     "summary": "Using GPT-4's launch as a shock in crypto markets, LLM-driven trading narrows spreads and speeds price discovery but raises flash-crash tail risk by 48%, largely via algorithmic crowding.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.05930v1",
+     "title": "Resume optimization with large language models disrupts candidate rankings in recruitment",
+     "authors": [
+      "Marzio Di Vece",
+      "Fosca Giannotti",
+      "Dino Pedreschi",
+      "Luca Pappalardo"
+     ],
+     "date": "2026-12-03",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Simulated LLM resume rewriting makes applicants look more alike and displaces over half of top-ranked candidates, with implications for algorithmic hiring screens.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.04972v1",
+     "title": "Do Large Language Models Chase Trends? Evidence from Look-Ahead-Free Daily Forecasts of the Nasdaq-100",
+     "authors": [
+      "Yujing Liu"
+     ],
+     "date": "2026-12-03",
+     "theme": "Financial markets",
+     "score": 4,
+     "summary": "In a prospective look-ahead-free test, LLMs extrapolate recent Nasdaq-100 returns, give undercovering intervals, and fail to beat a no-change forecast.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.05386v1",
+     "title": "Abundance through Automation: Robots, AI and Universal Desired Resources for a Society of Care",
+     "authors": [
+      "Eduardo C. Garrido-Merchán"
+     ],
+     "date": "2026-12-03",
+     "theme": "Growth & macro",
+     "score": 4,
+     "summary": "Designs an institution for a fully automated economy in which ownerless robot cells pay universal dividends, and proves self-sustainability and efficiency of its equilibria.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.05850v1",
+     "title": "From National Outcomes to Product-Level Indicators: Debiased Machine Learning with International Trade Data",
+     "authors": [
+      "Quinten De Wettinck"
+     ],
+     "date": "2026-12-03",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Proposes a debiased machine learning method to derive product-level indicators, such as CO2 emissions, from national outcomes and trade data, outperforming weighted-average indicators against a benchmark.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.05165v1",
+     "title": "Lookahead Bias in Large Language Models: Measurement and Mitigation",
+     "authors": [
+      "Joseph Engelberg",
+      "Songrun He",
+      "Linying Lv",
+      "Asaf Manela",
+      "William Mullins",
+      "Luka Vulicevic",
+      "Jimmy Wu"
+     ],
+     "date": "2026-12-03",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Surveys ways to measure and mitigate lookahead bias in LLMs used for finance research, focusing on entity neutering and chronologically consistent models, illustrated with news-based return prediction.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-04"
+    }
+   ]
+  },
+  {
    "date": "2026-12-02",
    "papers": [
     {

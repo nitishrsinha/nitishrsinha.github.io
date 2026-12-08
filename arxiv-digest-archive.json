@@ -1,8 +1,224 @@
 {
  "days": [
   {
+   "date": "2026-12-07",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.11677v1",
+     "title": "The AI Efficient Market Hypothesis: Ensemble Arbitrage and Model Monoculture",
+     "authors": [
+      "Surbhi Goel",
+      "Meena Jagadeesan",
+      "Michael Kearns",
+      "Sophia Pi",
+      "Aaron Roth"
+     ],
+     "date": "2026-12-07",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Formulates an AI Efficient Market Hypothesis showing that absence of ensemble arbitrage implies model monoculture and correlated failures across AI models.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.11288v1",
+     "title": "Exposed does not mean hosed: understanding AI potential at work",
+     "authors": [
+      "Morgan R. Frank",
+      "Daniel Rock",
+      "Matthew Beane",
+      "Benjamin Labaschin"
+     ],
+     "date": "2026-12-07",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Perspective argues AI exposure measures are not job-loss forecasts, diagnosing four measurement failures and proposing better measurement and a research agenda.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.11587v1",
+     "title": "The Evolution of the Artificial Pin Factory: Selection Spreads a Division of Labor Among Large Language-Model Agents Where It Pays",
+     "authors": [
+      "Kevin Vallier",
+      "Alejandro Bernardin",
+      "Kaveh Pourvand",
+      "Eduardo Fuentes",
+      "Tomas Perez-Acle"
+     ],
+     "date": "2026-12-07",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Evolutionary selection on organization of LLM agent groups spreads division of labor on moderately hard puzzles and devil's advocates on trap puzzles, echoing Smith's pin factory.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.10364v1",
+     "title": "Aligning LLMs with Strategic Human Feedback: Truthful Aggregation without Monetary Incentives",
+     "authors": [
+      "Shugang Hao",
+      "Lingjie Duan"
+     ],
+     "date": "2026-12-07",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "A partial-information-disclosure mechanism elicits truthful preference feedback from strategic unpaid labelers for LLM alignment, provably cutting alignment loss to about a quarter of averaging.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-06",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.09717v1",
+     "title": "Text, Not Demand: Why Market Size Does Not Steer AI Progress across Languages",
+     "authors": [
+      "Yukun Zhang",
+      "Ziting Yang"
+     ],
+     "date": "2026-12-06",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "AI model quality across 109 languages tracks existing text stock, not market demand; because text is nonrival and underprovided, policy should fund new text and its inclusion.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.09314v1",
+     "title": "Do AI Agent Teams Earn Their Keep? What Recursive Collective Intelligence Can Take Over from Human Oversight",
+     "authors": [
+      "Zihan Chen",
+      "Di Zhu",
+      "Lei Nico Zheng"
+     ],
+     "date": "2026-12-06",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "Field data on 45,471 coding episodes shows delegating to subagent teams draws about a fifth fewer failure reports, but does not reduce developer corrections.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-05",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.08681v1",
+     "title": "Specialists Hold, Generalists Discount: Asymmetric Equilibrium in LLM Routing Auctions",
+     "authors": [
+      "Xinyu Hou",
+      "Yang Lu",
+      "Rabimba Karanjai",
+      "Pei-Chi Pan",
+      "Sen Lin",
+      "Lei Xu",
+      "Weidong Shi"
+     ],
+     "date": "2026-12-05",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Models LLM suppliers bidding in routing reverse auctions; in equilibrium specialist leaders keep high bids while weaker substitutes discount, and dominant generalists weaken differentiation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.08633v1",
+     "title": "Talk Is Not Coordination: Testing LLM-Collusion Detectors Against a Causal Control",
+     "authors": [
+      "Sai Hari Krishnan Gopikrishnan"
+     ],
+     "date": "2026-12-05",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Causal controls show message-based LLM collusion detectors flag talk without price effects, while shared incentives raise prices without agreement, questioning communication-based antitrust detection.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.08511v1",
+     "title": "The evolution of econometric methods: AI-augmented topic modeling",
+     "authors": [
+      "Mingli Chen",
+      "Tianxi Li",
+      "Hongyu Liu",
+      "Tianze Tang",
+      "Kai Yang",
+      "Hanzhe Zhang",
+      "Zhengyu Zhang",
+      "Wen Zhou"
+     ],
+     "date": "2026-12-05",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "LLM-augmented topic modeling of 9,000 econometrics papers 1980-2020 finds waves from regression to time series to treatment-effect identification, led by top-five journals.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.09242v1",
+     "title": "Societal and organisational drivers in AI safety",
+     "authors": [
+      "John H. R. May",
+      "Kelechi O. Uche",
+      "Neil Carhart"
+     ],
+     "date": "2026-12-05",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Causal loop diagrams show how commercial incentives, governments and public opinion create systemic traps undermining AI safety assurance.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.08464v1",
+     "title": "AI Versus Hackers in Sustained Offensive Cyber Engagements",
+     "authors": [
+      "Marius Vangeli",
+      "Joel Brynielsson",
+      "Mika Cohen",
+      "Farzad Kamrani"
+     ],
+     "date": "2026-12-05",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "A top LLM agent matches high-performing human hackers in sustained cyber engagements faster and cheaper, though all models show poor operational security.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    }
+   ]
+  },
+  {
    "date": "2026-12-04",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.08421v1",
+     "title": "When keeping pace is not enough: An accounting framework for artificial intelligence catastrophic risk",
+     "authors": [
+      "K. Jack Scott"
+     ],
+     "date": "2026-12-04",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "A hazard accounting model shows faster AI development can raise cumulative catastrophic risk even when safety keeps pace with capability, depending on how exposure responds to capability.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-08"
+    },
     {
      "id": "http://arxiv.org/abs/2612.07863v1",
      "title": "LLMs for Reliable and Robust Emotion Annotations in Financial Corpora",

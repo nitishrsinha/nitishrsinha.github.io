@@ -132,6 +132,42 @@
             font-variant-numeric: tabular-nums;
         }
 
+        table.grade-summary {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.93em;
+        }
+
+        table.grade-summary th {
+            text-align: left;
+            font-weight: 600;
+            color: #5a5a5a;
+            font-size: 0.85em;
+            padding: 4px 8px 6px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table.grade-summary td {
+            padding: 7px 8px 7px 0;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: top;
+        }
+
+        table.grade-summary .num {
+            text-align: right;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        table.grade-summary .note {
+            display: block;
+            color: #5a5a5a;
+            font-size: 0.85em;
+            margin-top: 2px;
+        }
+
+        .badge.dropped { background: #eceff1; color: #455a64; margin-left: 8px; }
+
         .comment {
             background: #f5f8fc;
             border-left: 3px solid #1565c0;
@@ -315,12 +351,73 @@
             return card;
         }
 
-        function renderQuiz(q) {
+        // Course weights (syllabus, with the instructor's split of participation).
+        // The two lowest quiz scores are dropped; a missed quiz counts as 0.
+        const QUIZ_DROPS = 2;
+
+        function quizzesToCount(quizzes) {
+            // Only quizzes whose results are out (review), or that were not taken.
+            return quizzes.filter((q) => q.state === "review" && (q.status !== "taken" || q.score != null));
+        }
+
+        function droppedQuizIds(quizzes) {
+            const counted = quizzesToCount(quizzes);
+            if (counted.length <= QUIZ_DROPS) return new Set();
+            const pct = (q) => (q.status === "taken" ? q.score : 0) / q.outOf;
+            return new Set([...counted].sort((a, b) => pct(a) - pct(b)).slice(0, QUIZ_DROPS).map((q) => q.id));
+        }
+
+        function totalRow(items) {
+            // items: assignments of one kind. Missing past-due work counts as 0.
+            let score = 0, outOf = 0;
+            const missing = [], pending = [];
+            for (const a of items) {
+                if (a.status === "graded") { score += a.score; outOf += a.outOf; }
+                else if (a.status === "submitted") pending.push(a);
+                else if (new Date(a.due) < new Date()) { missing.push(a); outOf += a.outOf; }
+            }
+            const notes = [];
+            if (missing.length) notes.push(`${missing.length} missing, counted as 0`);
+            if (pending.length) notes.push(`${pending.length} still being graded`);
+            return { value: outOf ? `${fmt(score)} / ${fmt(outOf)}` : "—", note: notes.join("; ") };
+        }
+
+        function renderSummary(d, dropped) {
+            const ex = d.assignments.filter((a) => a.id.startsWith("ex"));
+            const cases = d.assignments.filter((a) => a.id.startsWith("case"));
+            const counted = quizzesToCount(d.quizzes || []).filter((q) => !dropped.has(q.id));
+            let qs = 0, qo = 0;
+            for (const q of counted) { qs += q.status === "taken" ? q.score : 0; qo += q.outOf; }
+            const qNotes = [];
+            if (dropped.size) qNotes.push(`two lowest dropped: ${(d.quizzes || []).filter((q) => dropped.has(q.id)).map((q) => q.title.split(":")[0]).join(", ")}`);
+            const awaiting = (d.quizzes || []).filter((q) => q.status === "taken" && q.score == null).length;
+            if (awaiting) qNotes.push(`${awaiting} awaiting results`);
+
+            const rows = [
+                ["Python exercises", "40%", totalRow(ex)],
+                ["Cases (group)", "15%", totalRow(cases)],
+                ["Quizzes", "15%", { value: qo ? `${fmt(qs)} / ${fmt(qo)}` : "—", note: qNotes.join("; ") }],
+                ["General participation", "10%", { value: "Not graded yet", note: "" }],
+                ["Backtesting project", "20%", { value: "Not graded yet", note: "" }],
+            ];
+            const table = el("table", { class: "grade-summary" },
+                el("tr", {}, el("th", {}, "Component"), el("th", { class: "num" }, "Weight"), el("th", { class: "num" }, "Your score")));
+            for (const [name, weight, r] of rows) {
+                table.append(el("tr", {},
+                    el("td", {}, name, r.note ? el("span", { class: "note" }, r.note) : null),
+                    el("td", { class: "num" }, weight),
+                    el("td", { class: "num" }, r.value)));
+            }
+            return el("div", { class: "assignment" }, table);
+        }
+
+        function renderQuiz(q, dropped) {
             let right;
             if (q.status !== "taken") right = el("span", { class: "badge none" }, "Not taken");
             else if (q.score != null) right = el("div", { class: "score" }, fmt(q.score), el("small", {}, ` / ${fmt(q.outOf)}`));
             else right = el("span", { class: "badge submitted" }, "Taken · results after review opens");
 
+            if (dropped && dropped.has(q.id)) right = el("div", {}, right, el("span", { class: "badge dropped" }, "Dropped"));
             const card = el("div", { class: "assignment" },
                 el("div", { class: "assignment-head" }, el("h2", {}, q.title), right));
             if (q.takenAt) card.append(el("div", { class: "meta" }, `Taken ${fmtDate(q.takenAt)}`));
@@ -348,6 +445,7 @@
         function render(d) {
             const submitted = d.assignments.filter((a) => a.status !== "none").length;
             const quizzes = d.quizzes || [];
+            const dropped = droppedQuizIds(quizzes);
             const tiles = [
                 el("div", { class: "tile" }, el("div", { class: "label" }, "Assignments submitted"),
                     el("div", { class: "value" }, `${submitted} / ${d.assignments.length}`)),
@@ -360,10 +458,12 @@
             app.replaceChildren(
                 el("p", {}, `Hi ${d.name ? d.name.split(" ")[0] : ""}, here are your assignments, quizzes and grades. Only grades your instructor has confirmed appear here.`),
                 el("div", { class: "summary" }, ...tiles),
+                el("h3", { class: "section" }, "Grade summary"),
+                renderSummary(d, dropped),
                 ...(d.group ? [renderGroup(d.group)] : []),
                 el("h3", { class: "section" }, "Assignments"),
                 ...d.assignments.map(renderAssignment),
-                ...(quizzes.length ? [el("h3", { class: "section" }, "Quizzes"), ...quizzes.map(renderQuiz)] : []),
+                ...(quizzes.length ? [el("h3", { class: "section" }, "Quizzes"), ...quizzes.map((q) => renderQuiz(q, dropped))] : []),
                 el("div", { class: "footer" },
                     `Last updated ${fmtDate(d.updatedAt)}. This link is personal: please don't share it. ` +
                     "Questions about a grade? Reply to your feedback email."));

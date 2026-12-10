@@ -1,6 +1,76 @@
 {
  "days": [
   {
+   "date": "2026-12-09",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.15389v1",
+     "title": "Learning to Compete: Intellectual~Property and Generative AI",
+     "authors": [
+      "Peter Achim"
+     ],
+     "date": "2026-12-09",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Models generative AI as a learned production technology and shows how input versus output intellectual property rights shape human creation, AI accuracy and optimal IP design.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.15329v1",
+     "title": "Would Firms Adopt LLM Pricing Agents? Algorithm-Choice Equilibria, Punishment Tests and Finite-Horizon Play",
+     "authors": [
+      "Martin Bichler",
+      "Philip Hierhager",
+      "Kassian Köck",
+      "Fabian Pieroth"
+     ],
+     "date": "2026-12-09",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "In repeated Bertrand duopolies, mutual adoption of a Gemini pricing agent is the unique equilibrium, raising price elevation to 0.88 of the monopoly markup, with weak punishment and endgame undercutting.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.15240v1",
+     "title": "Unlocking AI Usage Data for Labor Market Research: Design Choices and Tradeoffs",
+     "authors": [
+      "Matthew Sharp",
+      "Ole Teutloff",
+      "Bharat Chandar",
+      "Mateo Petel",
+      "Rishi Bommasani"
+     ],
+     "date": "2026-12-09",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Reviews AI usage-data studies from AI developers, identifies eight limitations for labor-market policy, and proposes a two-tier reporting framework with public and controlled-access data.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.15301v1",
+     "title": "Shared roots, national divides: Mapping the commercial data supply network for large language models",
+     "authors": [
+      "Haolang Zhao",
+      "Yunbo Long",
+      "Alexandra Brintrup"
+     ],
+     "date": "2026-12-09",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Maps the commercial data and annotation supply network for LLMs, finding that leading developers share suppliers more than expected and that clusters split along US-China lines.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
+    }
+   ]
+  },
+  {
    "date": "2026-12-08",
    "papers": [
     {
@@ -31,6 +101,21 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-09"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.14106v1",
+     "title": "Structural Macroeconomics with AI Agents",
+     "authors": [
+      "Antonio Coppola",
+      "Andreas Schaab"
+     ],
+     "date": "2026-12-08",
+     "theme": "Methods",
+     "score": 4,
+     "summary": "Replaces rational household decision rules with LLM agents in a life-cycle model, reproducing empirical consumption puzzles that the rational benchmark misses, and applies the model to social insurance reforms.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
     },
     {
      "id": "http://arxiv.org/abs/2612.12333v1",
@@ -143,6 +228,20 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-08"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.13783v1",
+     "title": "Correlated Risk in Agentic Liability",
+     "authors": [
+      "Shuo Li Liu"
+     ],
+     "date": "2026-12-07",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "Models insurance pricing of correlated AI-agent liability under Knightian uncertainty, bounding how much enforceable evidence premium savings can finance and showing common-loss ambiguity exhausts the evidence budget.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-10"
     },
     {
      "id": "http://arxiv.org/abs/2612.11930v1",

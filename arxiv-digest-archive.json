@@ -1,6 +1,58 @@
 {
  "days": [
   {
+   "date": "2026-12-11",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.18408v1",
+     "title": "Memory-based Algorithmic Collusion",
+     "authors": [
+      "Hongye Liu",
+      "Zhang Xu",
+      "Wei Zhao"
+     ],
+     "date": "2026-12-11",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Shows conditions under which memory-based Q-learning agents in a repeated prisoner's dilemma sustain mutual cooperation, supporting concerns about algorithmic collusion via price history.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-14"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.18072v1",
+     "title": "FinBERT-FOMC-Aspects: An Aspect-Conditioned Sentiment Model for the Central Bank's Growth-Employment-Inflation Dilemma",
+     "authors": [
+      "Wonseong Kim"
+     ],
+     "date": "2026-12-11",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "An aspect-conditioned FinBERT model scores FOMC sentences separately for growth, employment and inflation; its inflation index tracks Cleveland Fed expectations better than aggregate sentiment models.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-14"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.18410v1",
+     "title": "Towards Fully Automated Peer Review? Evidence from ICLR 2026 on How LLM Use Is Reshaping the Knowledge Politics of Peer Review Processes",
+     "authors": [
+      "Juni Schindler",
+      "Goda Klumbytė",
+      "Matthew Fuller",
+      "Alexandre Bovet"
+     ],
+     "date": "2026-12-11",
+     "theme": "Other",
+     "score": 3,
+     "summary": "At ICLR 2026, LLM use in peer review was widespread, gave higher scores, reduced epistemic diversity and raised author workloads, risking concentration of epistemic power in few firms.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-14"
+    }
+   ]
+  },
+  {
    "date": "2026-12-10",
    "papers": [
     {
@@ -44,6 +96,20 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-11"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.17512v1",
+     "title": "Disruptive by Whose Capability? What the Label Credits When a Firm Builds on Another Company's AI Model",
+     "authors": [
+      "Kwan Soo Shin"
+     ],
+     "date": "2026-12-10",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Conceptual article proposing 'capability locus' to distinguish whether an AI firm's innovation stems from its own or a supplier's model, with a proposition that base-model-supplied advantages are matched sooner by rivals.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-14"
     },
     {
      "id": "http://arxiv.org/abs/2612.17089v1",

@@ -1,8 +1,227 @@
 {
  "days": [
   {
+   "date": "2026-12-14",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.22049v1",
+     "title": "What Is a New Model Worth? Testing the Valuation of New Goods in the Market for Language-Model Inference",
+     "authors": [
+      "Yukun Zhang",
+      "Yifan Xia"
+     ],
+     "date": "2026-12-14",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Estimating demand for 338 new language models, entrants are worth about 0.25 of their logit-implied value, and value rankings track token usage.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.22768v1",
+     "title": "Defending Authority When Artifacts No Longer Certify Expertise: Occupational Credentialing after Generative AI",
+     "authors": [
+      "Qing Xiao",
+      "Hancheng Cao",
+      "Arvind Karunakaran"
+     ],
+     "date": "2026-12-14",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "Interviews show software engineers, UX designers and journalists defend occupational authority after generative AI by shifting to technical, interpretive and moral credentialing, respectively.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-13",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.20659v1",
+     "title": "Revealed Preferences of Language-Model Bidders",
+     "authors": [
+      "Hao Ma",
+      "Konstantinos E. Zachariadis"
+     ],
+     "date": "2026-12-13",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "LLM bidders in second-price auctions change bids under payoff restatements, so their objectives cannot be inferred without cross-restatement comparisons.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.20346v1",
+     "title": "Cheap Robots",
+     "authors": [
+      "Jeremy Bertomeu"
+     ],
+     "date": "2026-12-13",
+     "theme": "Growth & macro",
+     "score": 5,
+     "summary": "In an OLG model, cheaper robots can lower wages and lifetime welfare of successive generations, though most calibrations imply gains.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.20614v1",
+     "title": "How LLMs Distinguish Threats from Offers",
+     "authors": [
+      "Julia Karbing",
+      "Philip Torr",
+      "Lewis Hammond"
+     ],
+     "date": "2026-12-13",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Using a causal-game theory of threats and offers, LLMs' threat labels track recipient welfare judgments, with partial consistency and substantial variation across models.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.20495v1",
+     "title": "What It Costs to Remember: The Energy of Cached Context in LLM Agents",
+     "authors": [
+      "Mekhala Hithyshini Sreenivasa"
+     ],
+     "date": "2026-12-13",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Measurements show cached agent context costs about 6 J per 1,000 tokens per call, so energy footprint models should charge cached history per token rather than a fixed 10% share.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.20439v1",
+     "title": "Scaling Fleet-Wide Network Configuration Review with a Deployed Multi-Agent LLM Rule-Authoring System",
+     "authors": [
+      "Yao Zhang",
+      "Hugo Tinoco",
+      "Said van de Klundert",
+      "Nikita Rozanov",
+      "Hussein Salame",
+      "Nandu Kushalnagar"
+     ],
+     "date": "2026-12-13",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "A deployed multi-agent LLM system at Amazon cut rule authoring from 30-60 to about 10 minutes, tripling weekly rule reviews and nearly doubling auto-review coverage.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-12",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.19770v1",
+     "title": "Robust Advice from Artificial Intelligence",
+     "authors": [
+      "Ricardo Alonso",
+      "Tan Gan",
+      "Ju Hu"
+     ],
+     "date": "2026-12-12",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "A robust decision model characterizes when privately informed experts ignore, combine with, or delegate to AI advice, showing equally skilled experts gain differently from the same AI.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.19627v1",
+     "title": "Information Geometry of Neyman Orthogonality: Finite Displacements and Higher-Order Structure in Double/Debiased Machine Learning",
+     "authors": [
+      "Dimitri Loutchko",
+      "Ayaka Sakata"
+     ],
+     "date": "2026-12-12",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Provides an information-geometric foundation for Neyman orthogonality in double machine learning, deriving finite-displacement identities and methods to achieve exact orthogonality.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.20208v1",
+     "title": "Aspirational Safety: Appraising OpenAI's Safety Case for Frontier AI Training",
+     "authors": [
+      "Ibrahim Habli",
+      "Shaun Feakins",
+      "Laura Fearnley",
+      "John McDermid",
+      "Ana MacIntosh",
+      "Phillip Morgan"
+     ],
+     "date": "2026-12-12",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Appraises OpenAI's frontier safety case framework and finds key elements, such as the top-level safety claim and target hazards, underspecified.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.19725v1",
+     "title": "Dynamic Model Placement for Edge LLM Inference: Benefits and Operating Limits",
+     "authors": [
+      "Jiaming Cheng",
+      "Duong Tung Nguyen"
+     ],
+     "date": "2026-12-12",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "Derives conditions under which dynamic model placement for edge LLM inference saves GPU and offloading costs, with savings rising above 26% under variable demand.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.19590v1",
+     "title": "Beyond Task Completion: Measuring AI's Ability to Anticipate Human Work",
+     "authors": [
+      "Yanguang Liu",
+      "Hekun Huang",
+      "Mengnan Du"
+     ],
+     "date": "2026-12-12",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "Introduces EFFORT-Bench from legal timecard data to test AI forecasting of remaining human work; supervised methods remain competitive with frontier LLMs, and more information does not consistently help.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    }
+   ]
+  },
+  {
    "date": "2026-12-11",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.19340v1",
+     "title": "The Missing Response Rule: How AI Informed Traders Misjudge Their Own Price Impact",
+     "authors": [
+      "Victoria Ruojie Li"
+     ],
+     "date": "2026-12-11",
+     "theme": "Financial markets",
+     "score": 5,
+     "summary": "Reasoning LLMs acting as Kyle-model insiders fail to recognise that market makers infer from order flow, leading them to over-trade; a single sentence describing that inference restores the predicted price impact.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
+    },
     {
      "id": "http://arxiv.org/abs/2612.18408v1",
      "title": "Memory-based Algorithmic Collusion",
@@ -18,6 +237,28 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-14"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.19432v1",
+     "title": "Open for All, Fit for One: LLM-Embeddings of Procurement Eligibility Requirements as Ex-Ante Corruption Risk Signal",
+     "authors": [
+      "Andrea Longobucco",
+      "Federico Ravenda",
+      "Felix Alshut",
+      "Mihaly Fazekas",
+      "Javier Garcia-Bernardo",
+      "Daniele Montagnani",
+      "Andrea Raballo",
+      "Antonietta Mira",
+      "Joras Ferwerda"
+     ],
+     "date": "2026-12-11",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "LLM embeddings of Estonian procurement eligibility texts improve ex-ante prediction of single bidding, a corruption red flag, raising ROC-AUC by up to 0.25.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
     },
     {
      "id": "http://arxiv.org/abs/2612.18072v1",
@@ -144,6 +385,21 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-11"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.19186v1",
+     "title": "Pondering the Future of Chemical Research Amid the Wider Adoption of Artificial Intelligence Technologies",
+     "authors": [
+      "Daniil A. Boiko",
+      "Mikhail V. Polynski"
+     ],
+     "date": "2026-12-10",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "Perspective arguing that AI adoption combined with funding and talent pressures may reshape who produces chemical knowledge and the balance among universities, industry and government labs.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-15"
     },
     {
      "id": "http://arxiv.org/abs/2612.16820v1",

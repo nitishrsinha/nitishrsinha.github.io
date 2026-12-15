@@ -398,7 +398,7 @@
                 ["Cases (group)", "15%", totalRow(cases)],
                 ["Quizzes", "15%", { value: qo ? `${fmt(qs)} / ${fmt(qo)}` : "—", note: qNotes.join("; ") }],
                 ["General participation", "10%", { value: "Not graded yet", note: "" }],
-                ["Backtesting project", "20%", { value: "Not graded yet", note: "" }],
+                ["Backtesting project", "20%", totalRow(d.assignments.filter((a) => a.id === "project"))],
             ];
             const table = el("table", { class: "grade-summary" },
                 el("tr", {}, el("th", {}, "Component"), el("th", { class: "num" }, "Weight"), el("th", { class: "num" }, "Your score")));

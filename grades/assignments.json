@@ -203,6 +203,37 @@
         }
       ],
       "deductions": "Deductions"
+    },
+    {
+      "id": "project",
+      "title": "Backtesting project",
+      "due": "2026-12-12T23:59-05:00",
+      "workbook": "project_grades.xlsx",
+      "sheet": "Project grades",
+      "outOf": 20,
+      "parts": [
+        {
+          "label": "Replication, gaps explained",
+          "column": "Replication, gaps explained (7)",
+          "points": 7
+        },
+        {
+          "label": "After the sample ended",
+          "column": "After the sample ended (5)",
+          "points": 5
+        },
+        {
+          "label": "Write-up and verdict",
+          "column": "Write-up and verdict (3)",
+          "points": 3
+        },
+        {
+          "label": "Presentation",
+          "column": "Presentation (5)",
+          "points": 5
+        }
+      ],
+      "deductions": "Deductions"
     }
   ]
 }

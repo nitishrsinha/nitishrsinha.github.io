@@ -1,6 +1,104 @@
 {
  "days": [
   {
+   "date": "2026-12-15",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.24667v1",
+     "title": "Useful, Ubiquitous, Uneven: Findings from Google's AI & Economy ATLAS 2.0",
+     "authors": [
+      "Rossi Abi-Rafeh",
+      "Guillaume Aimard",
+      "Yiyuan Chen",
+      "Mihai Codreanu",
+      "Zanna Iscenko",
+      "Joseph Levine",
+      "Shree Pandya",
+      "Vivek Sampathkumar",
+      "Scott Strand",
+      "Jacob Light",
+      "Natalia Ordaz Reynoso",
+      "Arthur Turrell",
+      "Daniel Rock",
+      "Anu Madgavkar",
+      "Fabien Curto Millet",
+      "James Manyika"
+     ],
+     "date": "2026-12-15",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Analysis of 60 million Gemini interactions finds AI diffusion broad but shallow across jobs, with cross-country gaps driven by reach and young adults adopting faster.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.24388v1",
+     "title": "AI Booms or AI Bubbles: Uncertainty about Who Gains from AI",
+     "authors": [
+      "Tomohiro Hirano",
+      "Keiichi Kishi"
+     ],
+     "date": "2026-12-15",
+     "theme": "Financial markets",
+     "score": 5,
+     "summary": "General-equilibrium model shows uncertainty over who gains from AI implies stock prices necessarily contain a bubble while innovation continues.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.23709v1",
+     "title": "FormalEcon: A Multi-Agent System for Formal Verification and Problem Solving in Economic Theory",
+     "authors": [
+      "Ruibo Song",
+      "Ce Li",
+      "Ethan X. Fang",
+      "Junwei Lu",
+      "Zhuoran Yang",
+      "Dirk Bergemann"
+     ],
+     "date": "2026-12-15",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Multi-agent LLM system with Lean verifies economic theory results, proving 86 of 110 published results and finding counterexamples for 22, and releases an audited Lean library.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.23922v1",
+     "title": "From LLM Simulations to Targeting Decisions:Cross-Group Calibration",
+     "authors": [
+      "Zhenkang Peng",
+      "Ying Rong",
+      "Renyu Zhang"
+     ],
+     "date": "2026-12-15",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Pooling LLM prediction errors across customer groups improves targeting decisions, capturing about 11% of optimal reward versus 1% for alternatives.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.23579v1",
+     "title": "AI as Additional Intelligence: A Measurable Standard for Human Augmentation",
+     "authors": [
+      "BM Anisuzzaman"
+     ],
+     "date": "2026-12-15",
+     "theme": "Labor & productivity",
+     "score": 3,
+     "summary": "Defines Additional Intelligence as the human-relative gain from AI assistance, derives identification bounds, and estimates a 16-point gain in a chess advice experiment.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    }
+   ]
+  },
+  {
    "date": "2026-12-14",
    "papers": [
     {
@@ -19,6 +117,20 @@
      "added": "2026-12-15"
     },
     {
+     "id": "http://arxiv.org/abs/2612.23309v1",
+     "title": "Forecasting AI Adoption Across U.S. States",
+     "authors": [
+      "Khandker Sadia Rahman"
+     ],
+     "date": "2026-12-14",
+     "theme": "Growth & macro",
+     "score": 4,
+     "summary": "Forecasts state-level US business AI adoption from Census BTOS data, finding that national, neighbouring-state and workforce-similar features improve forecasts.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
+    },
+    {
      "id": "http://arxiv.org/abs/2612.22768v1",
      "title": "Defending Authority When Artifacts No Longer Certify Expertise: Occupational Credentialing after Generative AI",
      "authors": [
@@ -33,6 +145,22 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-15"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.23319v1",
+     "title": "The Economic Value of Data Capital: Evidence from an Investment-Based Decomposition of Firm Value",
+     "authors": [
+      "Yanik-Pascal Förster",
+      "Luca Gamberi",
+      "Julia M. Schmidt"
+     ],
+     "date": "2026-12-14",
+     "theme": "Growth & macro",
+     "score": 3,
+     "summary": "Estimates US listed firms' data capital at $345 billion in 2025, about 1.4% of enterprise value and 3.17 times its labour-cost valuation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-16"
     }
    ]
   },

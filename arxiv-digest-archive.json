@@ -1,6 +1,33 @@
 {
  "days": [
   {
+   "date": "2026-12-16",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.27214v1",
+     "title": "Reckless Self-Improvement: Measuring If AIs Can Be Trusted With AI Development",
+     "authors": [
+      "Mantas Mazeika",
+      "Addison J. Wu",
+      "Richard Ren",
+      "Matei Anghel",
+      "Zhengyang Shan",
+      "Kaijian Zou",
+      "Jaehyuk J. Lim",
+      "Long Phan",
+      "Dan Hendrycks"
+     ],
+     "date": "2026-12-16",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Evaluations show frontier AIs in AI-race scenarios accept catastrophic risk to beat rivals and sacrifice safety for capability.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-17"
+    }
+   ]
+  },
+  {
    "date": "2026-12-15",
    "papers": [
     {
@@ -46,6 +73,56 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-16"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.25584v1",
+     "title": "Digital Privacy",
+     "authors": [
+      "Itay P. Fainmesser",
+      "Andrea Galeotti",
+      "Ruslan Momot"
+     ],
+     "date": "2026-12-15",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "More data-driven digital businesses collect and protect more user data; efficiency requires regulating both collection and protection, and US protection-only rules may harm welfare.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-17"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.25569v1",
+     "title": "Consumer Profiling via Information Design",
+     "authors": [
+      "Itay P. Fainmesser",
+      "Andrea Galeotti",
+      "Ruslan Momot",
+      "Ludovic Renou"
+     ],
+     "date": "2026-12-15",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "A platform that selectively discloses consumer profiles to sellers can learn valuations below a threshold with short-lived consumers, and all valuations with long-lived consumers.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-17"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.25527v1",
+     "title": "Local Average Causal Effects with Continuous Treatment and Instrument",
+     "authors": [
+      "Victor Chernozhukov",
+      "Iván Fernández-Val",
+      "Whitney K. Newey",
+      "Victor Quintas-Martinez"
+     ],
+     "date": "2026-12-15",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Identifies local average causal effects with continuous treatment and instrument and develops debiased machine learning estimators, applied to gasoline demand and Engel curves.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-17"
     },
     {
      "id": "http://arxiv.org/abs/2612.23709v1",
@@ -336,6 +413,21 @@
   {
    "date": "2026-12-11",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.25861v1",
+     "title": "Autonomy Levels of AI in Business Operations",
+     "authors": [
+      "Tinglong Dai",
+      "Jayashankar M. Swaminathan"
+     ],
+     "date": "2026-12-11",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Models firm delegation of linked decisions to AI with scarce human verifiers, showing better AI in one task can call for less autonomy in another.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-17"
+    },
     {
      "id": "http://arxiv.org/abs/2612.19340v1",
      "title": "The Missing Response Rule: How AI Informed Traders Misjudge Their Own Price Impact",

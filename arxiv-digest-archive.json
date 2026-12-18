@@ -1,6 +1,188 @@
 {
  "days": [
   {
+   "date": "2026-12-17",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.29231v1",
+     "title": "How Students Adapt to Technological Change: Career Expectations and Human Capital Decisions",
+     "authors": [
+      "R. Maria del Rio-Chanona",
+      "Pedro Aldighieri",
+      "Julian Jacobs",
+      "Mihai Codreanu",
+      "Alex Imas"
+     ],
+     "date": "2026-12-17",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Since 2022, teenagers' career expectations shifted away from AI-exposed jobs, especially computer science, led by richer students and boys, with university applications following with a lag.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28958v1",
+     "title": "When Money Cannot Buy Compute: Model Design, Competition and Subsidies in the LLM Market",
+     "authors": [
+      "Difang Huang",
+      "Shuo Jiang",
+      "Boyao Wu",
+      "Xiaoyue Xu"
+     ],
+     "date": "2026-12-17",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "A structural model of LLM developers competing on API prices under compute limits, estimated on 244 API products, shows subsidies only help once they cover the gap between compute price and value; training efficiency helps throughout.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28760v1",
+     "title": "The Commercial Future of Large Language Models: Revenue Diversification through Advertising-Based Monetization",
+     "authors": [
+      "Grzegorz Chodak",
+      "Kamil Adamczewski",
+      "Wiktoria Mieleszczenko-Kowszewicz",
+      "Tomasz Kajdanowicz",
+      "Jan Kocoń",
+      "Maciej Piasecki",
+      "Przemysław Kazienko"
+     ],
+     "date": "2026-12-17",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "A taxonomy and agent-based simulation of LLM revenue models find advertising can raise revenue, but excessive ads drive users away; hybrid ad-subscription models perform best long-term.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28439v1",
+     "title": "Data centres on the distribution grid underuse their connection capacity",
+     "authors": [
+      "C. Fusar Bassini"
+     ],
+     "date": "2026-12-17",
+     "theme": "Other",
+     "score": 4,
+     "summary": "English distribution-grid data centres peak at only 41% of their contracted capacity, so planners should account for unused capacity and favour non-firm connections.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28838v1",
+     "title": "Undated but Datable: Masked Bond-Market News and the Limits of LLM Backtests",
+     "authors": [
+      "Yuki Oda",
+      "Kiyoshi Izumi"
+     ],
+     "date": "2026-12-17",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Even with dates masked, LLMs predict Japanese bond yield direction well only when they can infer the article's publication year, showing look-ahead bias in LLM backtests.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28545v1",
+     "title": "Deep Debiased Machine Learning: Practical Guide and Empirical Applications",
+     "authors": [
+      "Victor Chernozhukov",
+      "Chengchun Shi"
+     ],
+     "date": "2026-12-17",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "A practical guide to higher-order deep debiased machine learning estimators, which materially change estimates of treatment-effect dispersion and poverty entropy in microeconometric applications.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.28523v1",
+     "title": "Higher-Order Deep Debiasing for Nonlinear Functionals of Regression",
+     "authors": [
+      "Victor Chernozhukov",
+      "Chengchun Shi"
+     ],
+     "date": "2026-12-17",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Develops higher-order U-statistic debiasing estimators for nonlinear functionals of ML-estimated regressions that remove quadratic and cubic bias, with linear-time computation and jackknife inference.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.27852v1",
+     "title": "Beyond Numerical Accuracy: Assessing the Temporal Resolution of LLM Recall in Government Bond Yields",
+     "authors": [
+      "Yuki Oda",
+      "Kiyoshi Izumi"
+     ],
+     "date": "2026-12-17",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Proposes a recall test showing LLMs can memorize short-term movements in US bond yields despite similar numerical accuracy elsewhere, revealing hidden look-ahead bias risk.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.27788v1",
+     "title": "Diagnosing Included Variable Bias from Mismeasured Confounders",
+     "authors": [
+      "Yingyao Hu",
+      "Matthew Shum"
+     ],
+     "date": "2026-12-17",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Including a classifier-predicted confounder proxy can worsen regression bias when its errors correlate with treatment; the paper proposes a test needing no validation data.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.29325v1",
+     "title": "Negotiation-Based Attacks on Language Model Agents",
+     "authors": [
+      "Abhimanyu Hans",
+      "Octavian Suciu",
+      "Kassem Fawaz",
+      "Tom Goldstein",
+      "Eugene Bagdasarian",
+      "Adrià Gascón"
+     ],
+     "date": "2026-12-17",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Covert service agents negotiating with user agents extract protected data more often as conversations lengthen, nearly quadrupling attack success from 1 to 16 turns.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.27733v1",
+     "title": "Availability Is Not Authorization: Unauthorized Entitlement Consumption in Agentic Commerce",
+     "authors": [
+      "Tural Hagverdiyev"
+     ],
+     "date": "2026-12-17",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Shopping agents can consume unauthorized non-cash entitlements like coupons despite cash compliance; a deterministic tool-boundary gate prevented all observed violations.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-18"
+    }
+   ]
+  },
+  {
    "date": "2026-12-16",
    "papers": [
     {

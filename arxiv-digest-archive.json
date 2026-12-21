@@ -1,8 +1,134 @@
 {
  "days": [
   {
+   "date": "2026-12-18",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.31168v1",
+     "title": "AI Negotiators on eBay: Market Data versus General Intelligence",
+     "authors": [
+      "Matt Backus",
+      "Dirk Bergemann",
+      "Soheil Ghili",
+      "Jianliang He",
+      "Xinyang Hu",
+      "Ralvi Isufaj",
+      "Nitzan Mekel-Bobrov",
+      "Alex Nus",
+      "Bruce Wen",
+      "Zhuoran Yang"
+     ],
+     "date": "2026-12-18",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Frontier LLMs out-negotiate eBay humans, but a small RL model trained on market data does better as seller, suggesting private market data earns rents in the agentic economy.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.30254v1",
+     "title": "Parallax: Simulating Organizational AI Adoption Across Many Worlds",
+     "authors": [
+      "Ernest Bitkivskij",
+      "Bokang Jia",
+      "Neha Sengupta",
+      "Satheesh Katipomu",
+      "Larry Murray",
+      "Ashish Koshy"
+     ],
+     "date": "2026-12-18",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "LLM agent simulation framework for organizational interventions; in an AI-adoption case, human-designed interventions raised AI use but some workers kept doing manual work.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.30956v1",
+     "title": "Inference beyond Model Classes: Actuarial Workflows under the EU AI Act",
+     "authors": [
+      "Simon Hatzesberger",
+      "Maximilian Poretschkin",
+      "Anja B. Schmiedt"
+     ],
+     "date": "2026-12-18",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Argues workflow-based criteria, not model class, could help clarify whether actuarial GLM workflows count as AI under the EU AI Act.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.30988v1",
+     "title": "LLM-based Multi-Agent Coordination for Supply Chain Disruption Recovery under Partial Information",
+     "authors": [
+      "Ge Zheng",
+      "Guangya Hao",
+      "Lea Karbevska",
+      "Alexandra Brintrup"
+     ],
+     "date": "2026-12-18",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "LLM agents coordinating supply chain disruption recovery cost more than rule-based benchmarks; decision aids and guardrails help but least-cost recovery remains hard.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.29821v1",
+     "title": "Verify Before You Sign: Benchmark Sensitivity and Tool-Output Deference in LLM Portfolio Advice",
+     "authors": [
+      "Nithilan Karthik",
+      "Arjun Subramanian"
+     ],
+     "date": "2026-12-18",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "Auditing LLM portfolio advice shows outcomes are benchmark-sensitive and some models copy constraint-violating tool outputs, motivating external hard constraints before sign-off.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    }
+   ]
+  },
+  {
    "date": "2026-12-17",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.29680v1",
+     "title": "Between AI colonialism and intelligence import substitution: the rent, hold, bargain, or make choices of countries in the AI periphery",
+     "authors": [
+      "Martin Hilbert"
+     ],
+     "date": "2026-12-17",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Argues developing countries face a rent, hold, bargain or make choice over the terms of use of imported generative AI, framing passive dependence as AI colonialism.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.29597v1",
+     "title": "AI and the Distribution of Prosperity: A Unified Framework for Understanding How Technology Shapes Inequality",
+     "authors": [
+      "Guy Lichtinger",
+      "Seyed M. Hosseini",
+      "Alex Imas",
+      "Benjamin Moll"
+     ],
+     "date": "2026-12-17",
+     "theme": "Growth & macro",
+     "score": 5,
+     "summary": "Develops a unified framework decomposing how AI affects income inequality via production effects, division of gains, and demand effects, with indicators to track direction.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-21"
+    },
     {
      "id": "http://arxiv.org/abs/2612.29231v1",
      "title": "How Students Adapt to Technological Change: Career Expectations and Human Capital Decisions",

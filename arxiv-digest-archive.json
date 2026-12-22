@@ -1,8 +1,226 @@
 {
  "days": [
   {
+   "date": "2026-12-21",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.34773v1",
+     "title": "Who Pays and Who Ranks? Pricing Agent-Mediated Search on Two-Sided Platforms",
+     "authors": [
+      "Boyu Liu",
+      "Shuo Zhang",
+      "Zihe Wang"
+     ],
+     "date": "2026-12-21",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Shows platforms can steer and monetize AI shopping agents via request fees; upfront seller-specific fees nearly achieve optimal revenue, while uniform fees lose up to a 1+H_{n-1} factor.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.34046v1",
+     "title": "The Accidental AI Cartel: Toward Behavioral Foundations of LLM Collusion",
+     "authors": [
+      "Tom Yan",
+      "Simon Du",
+      "Natasha Jaques"
+     ],
+     "date": "2026-12-21",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "LLM bidders in auctions frequently collude, albeit suboptimally; allowing a single message enables near-optimal collusion, and the paper studies mitigation and detection.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.34306v1",
+     "title": "When More Advice Is Worse",
+     "authors": [
+      "Ronen Gradwohl"
+     ],
+     "date": "2026-12-21",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "Consulting a second potentially misaligned AI adviser can destroy the value of the first if advisers pool evidence; isolating advisers prevents this.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.33933v1",
+     "title": "AI-Generated Regressors in Two-Way Fixed Effects Panels: Validation-Based Estimation and Inference",
+     "authors": [
+      "Jiti Gao",
+      "Yufeng Mao",
+      "Yayi Yan"
+     ],
+     "date": "2026-12-21",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Proposes a rectangle-based validation design to correct generative-AI-constructed regressors in two-way fixed effects panels; AI news sentiment's return predictability disappears after validation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.35473v1",
+     "title": "Multi-Agent Negotiation: Disentangling Role-Based Social Biases from Incentives in LLMs",
+     "authors": [
+      "Yanru Jiang",
+      "Jay Patel"
+     ],
+     "date": "2026-12-21",
+     "theme": "Other",
+     "score": 3,
+     "summary": "In LLM negotiation, role framing shifts strategies, more for smaller models, and scratchpads reveal negative sentiment hidden by outcome metrics.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.32963v1",
+     "title": "From Substitution to Augmentation: How Generative AI Changes Temporal Coordination in Distributed Teams",
+     "authors": [
+      " Bruce",
+      " Jin",
+      "Lynn Wu",
+      "Wei Thoo Yue",
+      "Kar Yan Tam",
+      "Eros Ye"
+     ],
+     "date": "2026-12-20",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "AI coding assistant adoption across 7,074 teams raises releases 7% and submissions 92%, with larger gains where junior and senior developers are separated by time zones.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.33717v1",
+     "title": "Automated Collection of Data on Occupational Regulation Using AI Agents",
+     "authors": [
+      "Vít Macháček",
+      "Karolína Hájková",
+      "Štěpán Růt"
+     ],
+     "date": "2026-12-20",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "AI agents build an occupational entry-regulation dataset covering 53 professions in 48 jurisdictions, with 90% accuracy against a verified reference.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.33512v1",
+     "title": "Firms Are Portfolios: Measuring Corporate Diversification with Language-Model Representations",
+     "authors": [
+      "Marcus Gawronsky",
+      "Chun-Sung Huang"
+     ],
+     "date": "2026-12-20",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "Language-model representations of firm news measure diversification breadth, and wider breadth predicts lower idiosyncratic variance.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-19",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.32430v1",
+     "title": "Measuring Intelligence in Markets: The Human Baseline Paradox",
+     "authors": [
+      "Juan Aparicio",
+      "José L. Zofío"
+     ],
+     "date": "2026-12-19",
+     "theme": "Growth & macro",
+     "score": 5,
+     "summary": "Identifying AGI regimes from market data requires measuring human capability baselines; three benchmarks suffice at 2% measurement error but not at 5%.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.31995v1",
+     "title": "AI Alignment: Incomplete Communication and Guardrail Design",
+     "authors": [
+      "Tan Gan",
+      "Yingkai Li"
+     ],
+     "date": "2026-12-19",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Models AI alignment as delegation with limited preference communication, showing when instructions and linear guardrails are optimal and when communicating can backfire.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.32343v1",
+     "title": "Local Hire, Global Model: A Cross-National Conjoint Experiment on Applicant Identity and Recruiter Instructions in LLM-Assisted Screening",
+     "authors": [
+      "Mirza Samad Ahmed Baig",
+      "Syeda Anshrah Gillani",
+      "Asher Ali IkramUllah"
+     ],
+     "date": "2026-12-19",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "Conjoint experiment shows LLM screening assistants mostly follow skills, but recruiter instructions shift choices; a local-talent instruction raised Saudi applicants' advantage to 26 points.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.31841v1",
+     "title": "LLM Risk Management in Orbital Capacity and Space Sustainability",
+     "authors": [
+      "Tyler Barr",
+      "Di Wu"
+     ],
+     "date": "2026-12-19",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "LLM operators sharing orbit often keep bands open short-term but adopt unsustainable policies; consequence information reduces closure risk in this commons game.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    }
+   ]
+  },
+  {
    "date": "2026-12-18",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.31648v1",
+     "title": "The Paradox of Cheap Compute: How AI and Human Effort Interact in Contests",
+     "authors": [
+      "David Gill",
+      "Thomas W. L. Norman"
+     ],
+     "date": "2026-12-18",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Cheaper AI compute can raise total contest spending by making human input decisive when AI quality is capped; AI and human effort complement or substitute accordingly.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
     {
      "id": "http://arxiv.org/abs/2612.31168v1",
      "title": "AI Negotiators on eBay: Market Data versus General Intelligence",
@@ -27,6 +245,36 @@
      "added": "2026-12-21"
     },
     {
+     "id": "http://arxiv.org/abs/2612.31719v1",
+     "title": "Speakeasy: Auditing Cheap Signals in Peer Prediction",
+     "authors": [
+      "Fang-Yi Yu",
+      "Yuang Zhang"
+     ],
+     "date": "2026-12-18",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "Speakeasy mechanism audits reports against cheap LLM signals, restoring truthful equilibria in peer prediction that classical mechanisms lose when LLMs are available.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.31632v1",
+     "title": "Build, Buy or Share for Enterprise AI Agents: A Stochastic Framework for Cost, Value, Reuse and Rollout Timing",
+     "authors": [
+      "Brian Freeman",
+      "Sashi Sivarajan"
+     ],
+     "date": "2026-12-18",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Simulation comparing building, buying or sharing enterprise AI agents finds platform buying often favored, but rankings reverse under plausible assumptions like capacity haircuts or shared infrastructure.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
+    },
+    {
      "id": "http://arxiv.org/abs/2612.30254v1",
      "title": "Parallax: Simulating Organizational AI Adoption Across Many Worlds",
      "authors": [
@@ -44,6 +292,21 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-21"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.31714v1",
+     "title": "Mind the Understanding Gap: Use Theory when Asking Agentic LLMs to Extrapolate",
+     "authors": [
+      "Jeff Dominitz",
+      "Charles F. Manski"
+     ],
+     "date": "2026-12-18",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Case study shows agentic LLMs extrapolate poorly without theory but well when given relevant theory, for missing-data problems in research.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-22"
     },
     {
      "id": "http://arxiv.org/abs/2612.30956v1",

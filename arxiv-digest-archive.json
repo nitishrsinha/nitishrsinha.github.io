@@ -1,8 +1,79 @@
 {
  "days": [
   {
+   "date": "2026-12-22",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.37445v1",
+     "title": "Learning Bundle Auctions for KV-Cache Trading Across Handovers in Vehicular Edge LLM Services",
+     "authors": [
+      "Thuan Van Le"
+     ],
+     "date": "2026-12-22",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Proposes a learned handover-aware bundle auction to price KV-cache memory among LLM service providers, earning 31.5% more revenue than single-server bids and 57.4% more than budget-clipped VCG.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-23"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.37185v1",
+     "title": "Guardrails against herding and oscillation of large language model home energy agents in IoT demand response",
+     "authors": [
+      "Hanwen Zhang",
+      "Dusit Niyato",
+      "Yinqiu Liu",
+      "Wei Zhang"
+     ],
+     "date": "2026-12-22",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Shows similar LLM home-energy agents herd and create new demand peaks under dynamic pricing; randomization guardrails cut mean daily peak demand 13–31% without raising household costs.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-23"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.36412v1",
+     "title": "SortinoStreet: Evaluating Persistent LLM Traders Against the Tape",
+     "authors": [
+      "Quanfeng Lu",
+      "Yike Wang",
+      "Shuai Zhong",
+      "Jiayan Guo",
+      "Sijun He",
+      "Ye Luo",
+      "Ping Luo"
+     ],
+     "date": "2026-12-22",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "Benchmark of persistent LLM trading agents on post-release market periods finds some agents trade profitably, but sustained profitability remains challenging.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-23"
+    }
+   ]
+  },
+  {
    "date": "2026-12-21",
    "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.37404v1",
+     "title": "Sorting Out the Weakest Link: Demand Sorting and the Market Value of Jagged AI Capabilities",
+     "authors": [
+      "Yukun Zhang",
+      "Qiqi Xu"
+     ],
+     "date": "2026-12-21",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "AI model markets do not price capabilities as O-ring complements: holding mean fixed, the weakest component lowers prices, with routing and specialisation decoupling valuation from production complementarity.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-23"
+    },
     {
      "id": "http://arxiv.org/abs/2612.34773v1",
      "title": "Who Pays and Who Ranks? Pricing Agent-Mediated Search on Two-Sided Platforms",
@@ -48,6 +119,21 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-22"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.35564v1",
+     "title": "What Interdisciplinarity Scores Hide: Decomposing Rao-Stirling Diversity and Its Association with Citations",
+     "authors": [
+      "Diletta Abbonato",
+      "Marco Guerzoni"
+     ],
+     "date": "2026-12-21",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "Decomposes the Rao-Stirling interdisciplinarity index, using LLM-assigned JEL codes on 245,663 economics papers; finds thematic diversity is linked to more citations while other components differ.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-23"
     },
     {
      "id": "http://arxiv.org/abs/2612.33933v1",

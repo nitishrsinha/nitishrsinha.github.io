@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Save to Research Materials</title>
+  <meta name="robots" content="noindex" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b5bd3" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon-192.png" />
+  <style>
+    :root { --blue: #0b5bd3; --text: #111; --muted: #444; --rule: #dfe3e8; --ok: #1a7f37; --err: #b02a37; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin: 0; color: var(--text); background: #fff; line-height: 1.5; font-size: 16px;
+    }
+    main { max-width: 520px; margin: 0 auto; padding: 18px 18px 40px; }
+    h1 { font-size: 24px; margin: 0 0 14px; }
+    .hidden { display: none !important; }
+    label, legend { display: block; font-weight: 600; margin: 0 0 6px; padding: 0; }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .field { margin: 0 0 18px; }
+    input[type="text"], input[type="url"] {
+      width: 100%; font-size: 16px; padding: 11px; border: 1px solid #8a94a0; border-radius: 8px; font-family: inherit;
+    }
+    #code { font-size: 26px; letter-spacing: 8px; text-align: center; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip input { position: absolute; opacity: 0; }
+    .chip { position: relative; font-weight: 400; margin: 0; }
+    .chip span {
+      display: block; min-height: 44px; padding: 9px 15px; border: 1px solid #8a94a0; border-radius: 22px;
+      overflow-wrap: anywhere;
+    }
+    .chip input:checked + span { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+    .chip input:focus-visible + span { outline: 3px solid #9cc0ff; outline-offset: 2px; }
+    #new-theme { margin-top: 10px; }
+    button, .button {
+      display: block; width: 100%; min-height: 50px; padding: 12px; border: 0; border-radius: 8px;
+      background: var(--blue); color: #fff; font: inherit; font-weight: 600; text-align: center;
+      text-decoration: none; cursor: pointer; margin: 0 0 10px;
+    }
+    button:disabled { opacity: .55; }
+    .secondary { background: #fff; color: var(--blue); border: 1px solid var(--blue); }
+    .message { border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; border: 1px solid; overflow-wrap: anywhere; }
+    .message.ok { color: var(--ok); background: #eefaf1; }
+    .message.err { color: var(--err); background: #fdf1f2; }
+    .message.info { color: #24425f; background: #eef5ff; }
+    .code-box { border: 1px solid var(--rule); border-radius: 8px; padding: 14px; background: #fafbfc; }
+    .waiting { list-style: none; margin: 0 0 16px; padding: 0; }
+    .waiting li { border-top: 1px solid var(--rule); padding: 10px 0; }
+    .waiting p { margin: 0 0 6px; overflow-wrap: anywhere; }
+    .waiting button { display: inline-block; width: auto; min-height: 44px; padding: 8px 16px; margin: 0 6px 0 0; }
+    h2 { font-size: 17px; margin: 26px 0 8px; }
+    nav a { color: var(--blue); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Save to Research Materials</h1>
+    <div id="message" class="message hidden" role="status" tabindex="-1"></div>
+
+    <div id="after" class="hidden">
+      <button type="button" id="change-existing" class="hidden"></button>
+      <button type="button" id="next-pending" class="hidden">Save the next waiting link</button>
+      <a class="button secondary" href="../private/index.html#to-read">See my to-read list</a>
+      <button type="button" id="another" class="secondary">Save another link</button>
+    </div>
+
+    <form id="save-form" novalidate>
+      <div class="field">
+        <label for="url">Link</label>
+        <input type="url" id="url" placeholder="https://…" autocomplete="off" autocapitalize="off" />
+      </div>
+      <div class="field">
+        <label for="label">Title</label>
+        <input type="text" id="label" maxlength="300" placeholder="Optional" autocomplete="off" />
+      </div>
+      <fieldset class="field">
+        <legend>Theme</legend>
+        <div class="chips" id="themes"></div>
+        <input type="text" id="new-theme" class="hidden" maxlength="60" aria-label="New theme name"
+               placeholder="New theme name" autocomplete="off" />
+      </fieldset>
+      <fieldset class="field">
+        <legend>Status</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="status" value="to_read" /><span>To read</span></label>
+          <label class="chip"><input type="radio" name="status" value="keep" /><span>Keep</span></label>
+        </div>
+      </fieldset>
+      <div class="field code-box hidden" id="code-box">
+        <label for="code">6-digit code from your authenticator app</label>
+        <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" />
+      </div>
+      <button type="submit" id="save">Save</button>
+    </form>
+
+    <section id="waiting-section" class="hidden">
+      <h2>Also waiting to be saved</h2>
+      <ul class="waiting" id="waiting"></ul>
+    </section>
+
+    <nav><a href="../private/index.html">Open Research Materials</a></nav>
+  </main>
+
+  <script src="links.js"></script>
+  <script>
+    const R = ResearchLinks;
+    const $ = (id) => document.getElementById(id);
+    const NEW_THEME = "\u0000new";
+    let current = null; // the pending item in the form
+    let themes = R.cachedThemes();
+    let saving = false;
+
+    const blankItem = () => ({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2),
+      url: "", label: "", folder: "", status: "to_read",
+    });
+
+    function say(kind, text) {
+      const el = $("message");
+      el.className = kind ? "message " + kind : "message hidden";
+      el.setAttribute("role", kind === "err" ? "alert" : "status");
+      el.textContent = text || "";
+      if (kind) window.scrollTo({ top: 0 });
+    }
+
+    function showCodeBox(show) {
+      $("code-box").classList.toggle("hidden", !show);
+      $("save").textContent = show ? "Unlock and save" : "Save";
+    }
+
+    function renderThemes() {
+      const box = $("themes");
+      box.textContent = "";
+      const isNew = current.folder && !themes.includes(current.folder);
+      const options = [["", "Inbox (no theme)"], ...themes.map((t) => [t, t]), [NEW_THEME, "+ New theme"]];
+      for (const [value, text] of options) {
+        const label = document.createElement("label");
+        label.className = "chip";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "theme";
+        input.value = value;
+        input.checked = isNew ? value === NEW_THEME : value === current.folder;
+        const span = document.createElement("span");
+        span.textContent = text;
+        label.append(input, span);
+        box.appendChild(label);
+      }
+      $("new-theme").value = isNew ? current.folder : "";
+      $("new-theme").classList.toggle("hidden", !isNew);
+    }
+
+    function renderWaiting() {
+      const others = R.pending().filter((p) => p.id !== current.id);
+      $("waiting-section").classList.toggle("hidden", !others.length);
+      const list = $("waiting");
+      list.textContent = "";
+      for (const item of others) {
+        const li = document.createElement("li");
+        const p = document.createElement("p");
+        p.textContent = item.label || item.url;
+        const open = document.createElement("button");
+        open.type = "button";
+        open.textContent = "Open";
+        open.addEventListener("click", () => { if (!saving) { say(); edit(item); } });
+        const discard = document.createElement("button");
+        discard.type = "button";
+        discard.className = "secondary";
+        discard.textContent = "Discard";
+        discard.addEventListener("click", () => { R.dropPending(item.id); renderWaiting(); });
+        li.append(p, open, discard);
+        list.appendChild(li);
+      }
+    }
+
+    function edit(item) {
+      current = item;
+      $("url").value = item.url;
+      $("label").value = item.label;
+      document.querySelector(`input[name="status"][value="${item.status}"]`).checked = true;
+      renderThemes();
+      renderWaiting();
+      showCodeBox(!R.session());
+      $("after").classList.add("hidden");
+      $("save-form").classList.remove("hidden");
+    }
+
+    /** Copy the form into the pending item, so nothing typed is lost on reload or expiry. */
+    function readForm() {
+      current.url = $("url").value.trim();
+      current.label = $("label").value.trim();
+      current.status = document.querySelector('input[name="status"]:checked').value;
+      const theme = document.querySelector('input[name="theme"]:checked').value;
+      current.folder = theme === NEW_THEME ? R.matchTheme($("new-theme").value, themes) : theme;
+      if (current.url) R.keepPending(current);
+      else R.dropPending(current.id);
+    }
+
+    $("save-form").addEventListener("input", (e) => {
+      if (e.target.id === "code") return;
+      if (e.target.name === "theme") {
+        const isNew = e.target.value === NEW_THEME;
+        $("new-theme").classList.toggle("hidden", !isNew);
+        if (isNew) $("new-theme").focus();
+      }
+      readForm();
+    });
+
+    function finish(kind, text) {
+      R.dropPending(current.id);
+      current = blankItem();
+      renderWaiting();
+      $("save-form").classList.add("hidden");
+      $("after").classList.remove("hidden");
+      $("change-existing").classList.add("hidden");
+      $("next-pending").classList.toggle("hidden", !R.pending().length);
+      say(kind, text);
+      $("message").focus({ preventScroll: true });
+    }
+
+    const describe = (link) => `“${R.themeName(link.folder)}” as ${R.STATUS_LABEL[link.status]}`;
+
+    async function refreshThemes() {
+      try {
+        const loaded = await R.loadThemes();
+        // redraw only while the form is idle, and keep what is selected or being typed
+        if (saving) return;
+        const typingNew = document.querySelector('input[name="theme"]:checked')?.value === NEW_THEME;
+        themes = loaded.names;
+        if (!typingNew) renderThemes();
+      } catch (err) {
+        if (err.kind === "expired") {
+          showCodeBox(true);
+          if (current.url && !saving) say("info", "Your session has expired. This link is kept on this device; enter a code to save it.");
+        }
+        // otherwise the themes remembered on this device are still shown
+      }
+    }
+
+    $("save-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (saving) return;
+      readForm();
+      if (!/^https?:\/\/\S+$/i.test(current.url)) {
+        say("err", "That doesn't look like a link. It needs to start with http:// or https://.");
+        $("url").focus();
+        return;
+      }
+      if (document.querySelector('input[name="theme"]:checked').value === NEW_THEME && !current.folder) {
+        say("err", "Give the new theme a name, or pick another theme.");
+        $("new-theme").focus();
+        return;
+      }
+
+      saving = true;
+      $("save").disabled = true;
+      $("save").textContent = "Saving…";
+      say();
+      try {
+        const code = $("code").value.replace(/\s/g, "");
+        if (!R.session()) await R.unlock(code);
+        const wanted = { ...current };
+        const { link, duplicate } = await R.api("POST", "/links", {
+          url: wanted.url, label: wanted.label || R.guessLabel(wanted.url),
+          folder: wanted.folder, status: wanted.status,
+        });
+        if (link.folder) themes = R.mergeThemes([link.folder], themes);
+        if (!duplicate) {
+          finish("ok", `Saved to ${describe(link)}: ${link.label}`);
+        } else {
+          finish("info", `You already saved this link in ${describe(link)}. Nothing was changed.`);
+          if (link.folder !== wanted.folder || link.status !== wanted.status) offerChange(link, wanted);
+        }
+      } catch (err) {
+        const expired = err.kind === "expired";
+        const where = R.pending().some((p) => p.id === current.id) ? " Your link is kept on this device." : "";
+        say("err", expired
+          ? `Your session has expired.${where} Enter a new code and tap “Unlock and save”.`
+          : (err.kind ? err.message : "Something went wrong on this page. " + err.message) + where);
+      } finally {
+        saving = false;
+        $("save").disabled = false;
+        $("code").value = "";
+        showCodeBox(!R.session());
+        if (!$("save-form").classList.contains("hidden") && !R.session()) $("code").focus();
+      }
+    });
+
+    function offerChange(link, wanted) {
+      const button = $("change-existing");
+      button.textContent = `Change it to ${describe(wanted)}`;
+      button.classList.remove("hidden");
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          const res = await R.api("PATCH", "/links", { id: link.id, folder: wanted.folder, status: wanted.status });
+          button.classList.add("hidden");
+          say("ok", `Moved to ${describe(res.link)}: ${res.link.label}`);
+        } catch (err) {
+          if (err.kind === "expired") {
+            // back to the form: saving again after a code leads to the same offer
+            R.keepPending(wanted);
+            edit(wanted);
+            say("err", "Your session has expired. Enter a new code and tap “Unlock and save”.");
+          } else {
+            say("err", err.message);
+          }
+        } finally {
+          button.disabled = false;
+        }
+      };
+    }
+
+    $("another").addEventListener("click", () => { say(); edit(blankItem()); $("url").focus(); });
+    $("next-pending").addEventListener("click", () => { say(); edit(R.pending()[0]); });
+
+    /** Links arrive as ?url=&title=&text= (Android) or #url=&title= (iPhone Shortcut). */
+    function start() {
+      // A Shortcut without the URL Encode step sends a bare link: take all of it, "&" included.
+      const bare = location.hash.match(/^#url=(https?:\/\/.*)$/i);
+      const fromHash = new URLSearchParams(bare ? { url: bare[1] } : location.hash.slice(1));
+      const shared = R.parseShared(fromHash) || R.parseShared(new URLSearchParams(location.search));
+      let notice = null;
+      if (shared && shared.url) {
+        const item = R.pending().find((p) => p.url === shared.url) || { ...blankItem(), ...shared };
+        // Clear the address bar only once the link is stored, so a reload can't lose or repeat it.
+        if (R.keepPending(item)) history.replaceState(null, "", location.pathname);
+        edit(item);
+      } else if (shared) {
+        history.replaceState(null, "", location.pathname);
+        edit({ ...blankItem(), label: shared.label });
+        notice = ["err", "The app you shared from didn't include a link. Paste it below."];
+      } else if (R.pending().length) {
+        edit(R.pending()[0]);
+        notice = ["info", "This link was still waiting to be saved."];
+      } else {
+        edit(blankItem());
+      }
+      say(...(notice || []));
+      if (R.session()) refreshThemes();
+      else if (shared && shared.url) say("info", "This link is kept on this device. Enter a code to save it.");
+    }
+
+    window.addEventListener("hashchange", () => { if (location.hash && !saving) start(); });
+    start();
+  </script>
+</body>
+</html>

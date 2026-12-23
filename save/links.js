@@ -60,6 +60,7 @@ const ResearchLinks = (() => {
   }
 
   async function api(method, path, body) {
+    if (method === "POST" && path === "/links") body = { ...body, url: cleanUrl(body.url) };
     const token = session();
     if (!token) throw new GateError("expired", "Enter a code to continue.");
     const { res, data } = await request(path, method === "GET"
@@ -161,6 +162,24 @@ const ResearchLinks = (() => {
 
   // ---- Reading what the phone shared ----
 
+  /** { user, id } for a post on X, else null. user is "" for x.com/i/status/… links. */
+  function xPost(url) {
+    try {
+      const u = new URL(url);
+      if (!/^((www|mobile)\.)?(x|twitter)\.com$/i.test(u.hostname)) return null;
+      const m = u.pathname.match(/^\/(?:i\/(?:web\/)?|(\w+)\/)status\/(\d+)/);
+      return m && { user: m[1] || "", id: m[2] };
+    } catch {
+      return null;
+    }
+  }
+
+  /** X adds different tracking codes on each share; without them the same post is recognised. */
+  function cleanUrl(url) {
+    const post = xPost(url);
+    return post ? `https://x.com/${post.user || "i"}/status/${post.id}` : url;
+  }
+
   /** Many Android apps put the link inside "text", next to the headline. */
   function parseShared(params) {
     const fields = ["url", "text", "title"].map((k) => (params.get(k) || "").trim());
@@ -173,6 +192,7 @@ const ResearchLinks = (() => {
         break;
       }
     }
+    url = cleanUrl(url);
     if (!url) return fields.some(Boolean) ? { url: "", label: fields[2] || fields[1] } : null;
     const [, text, title] = fields;
     const label = [title, text]
@@ -183,6 +203,8 @@ const ResearchLinks = (() => {
 
   /** ".../2026/fed-holds-rates-steady.html" -> "Fed holds rates steady", else the site name. */
   function guessLabel(url) {
+    const post = xPost(url);
+    if (post) return post.user ? `Post by @${post.user}` : "Post on X";
     try {
       const u = new URL(url);
       const slug = u.pathname.split("/").filter(Boolean).pop() || "";

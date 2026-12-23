@@ -109,6 +109,39 @@
             body { padding: 40px 20px; }
             h1 { font-size: 1.7em; }
         }
+    
+        h2 {
+            font-size: 1.15em;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin: 2em 0 0.6em;
+        }
+
+        .course-card p + p, .course-card p + ul, .course-card ul + p { margin-top: 0.8em; }
+
+        .course-card ul, main ul, main ol {
+            margin: 0.4em 0 0;
+            padding-left: 1.3em;
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        main li { margin-bottom: 0.35em; }
+
+        .meta { font-size: 0.9em; color: #666; }
+
+        .week-topic { font-weight: 400; color: #666; }
+
+        .count {
+            font-size: 0.8em;
+            color: #1565c0;
+            background: #e3f2fd;
+            padding: 1px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .back { font-size: 0.95em; }
     </style>
 </head>
 <body>
@@ -130,7 +163,18 @@
                 <span class="course-name">BUFN736: Quantitative Investment Strategies</span>
                 <span class="course-badge">Term B &middot; Fall 2026</span>
             </div>
-            <p>An introduction to quantitative equity portfolio management &mdash; factor models, backtesting, and performance attribution &mdash; with applied use of large language models and Google Colab for data processing and experimentation. Course materials are available on request.</p>
+            <p>An introduction to quantitative equity portfolio management, taught over seven weeks and twelve sessions. The course asks three questions a quant portfolio manager faces: Is it a good strategy? Can you execute it cheaply? And what happens when everyone trades on the same signals?</p>
+            <ul>
+                <li><b>Is it a good strategy?</b> Factor models, performance measurement and attribution, characteristic-based benchmarks, data mining and backtest overfitting, and how to combine many overlapping signals.</li>
+                <li><b>Executing it.</b> Portfolio construction, risk parity, low-volatility and betting-against-beta strategies, volatility management, trading costs, and delivering a strategy through an ETF.</li>
+                <li><b>Smart beta and crowding.</b> Whether smart-beta products deliver their backtests, and how AI-driven and common signals lead to herding.</li>
+            </ul>
+            <p><b>Extensive readings.</b> 56 readings, from textbook chapters and practitioner research to recent journal articles. <a href="bufn736-readings.html">Full reading list &rarr;</a></p>
+            <p><b>New tools.</b> Students worked hands-on with the research and AI tools used in practice today: <b>WRDS</b> (CRSP, Compustat and other databases) for data, <b>Google Colab</b> notebooks for every session and assignment, AI assistants and coding agents (<b>Gemini</b>, <b>OpenAI Codex</b> and <b>Claude Code</b>) for building and checking code, and <b>NotebookLM</b> for exploring each session&rsquo;s readings, with AI-generated audio overviews.</p>
+            <p><b>Cases.</b> Two case studies, each presented by a student group and discussed in class: GMO (2001) and Martingale Asset Management (2008).</p>
+            <p><b>Tabletop exercise.</b> &ldquo;Would You Bet Against Beta?&rdquo;, a team exercise with no coding. Working from Frazzini and Pedersen&rsquo;s paper, teams planned a replication, reacted to surprises along the way, and defended an investment decision.</p>
+            <p><b>Replication projects.</b> Each student replicated a published trading strategy from raw data and tested whether it still worked after the authors&rsquo; sample ended: 33 projects on 21 papers from the <i>Journal of Finance</i>, <i>Journal of Financial Economics</i>, <i>Review of Financial Studies</i>, <i>Financial Analysts Journal</i> and others. <a href="bufn736-projects.html">Papers replicated &rarr;</a></p>
+            <p>Course materials are available on request.</p>
         </div>
     </main>
 

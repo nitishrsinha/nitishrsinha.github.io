@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUFN736 Replication Projects - Nitish Ranjan Sinha</title>
+    <meta name="description" content="Published papers replicated by students in BUFN736: Quantitative Investment Strategies.">
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.65;
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 64px 24px;
+            color: #2c2c2c;
+            background-color: #ffffff;
+        }
+
+        header {
+            margin-bottom: 40px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        h1 {
+            color: #1565c0;
+            margin: 0 0 22px;
+            font-size: 2em;
+            font-weight: 400;
+            letter-spacing: -0.5px;
+        }
+
+        nav {
+            display: flex;
+            gap: 22px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #1565c0;
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        main p {
+            margin: 0 0 1.2em;
+        }
+
+        a {
+            color: #1565c0;
+        }
+
+        .course-card {
+            border: 1px solid #e5e5e5;
+            border-radius: 10px;
+            padding: 18px 20px;
+            margin-bottom: 14px;
+        }
+
+        .course-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .course-name {
+            font-weight: 600;
+            color: #1565c0;
+            font-size: 1.05em;
+        }
+
+        .course-badge {
+            display: inline-block;
+            font-size: 0.75em;
+            font-weight: 600;
+            color: #1565c0;
+            background: #e3f2fd;
+            padding: 3px 10px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            white-space: nowrap;
+        }
+
+        .course-card p {
+            margin: 0;
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        .disclaimer {
+            margin-top: 56px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e5;
+            font-size: 0.85em;
+            color: #888;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 40px 20px; }
+            h1 { font-size: 1.7em; }
+        }
+    
+        h2 {
+            font-size: 1.15em;
+            font-weight: 600;
+            color: #2c2c2c;
+            margin: 2em 0 0.6em;
+        }
+
+        .course-card p + p, .course-card p + ul, .course-card ul + p { margin-top: 0.8em; }
+
+        .course-card ul, main ul, main ol {
+            margin: 0.4em 0 0;
+            padding-left: 1.3em;
+            font-size: 0.95em;
+            color: #444;
+        }
+
+        main li { margin-bottom: 0.35em; }
+
+        .meta { font-size: 0.9em; color: #666; }
+
+        .week-topic { font-weight: 400; color: #666; }
+
+        .count {
+            font-size: 0.8em;
+            color: #1565c0;
+            background: #e3f2fd;
+            padding: 1px 7px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .back { font-size: 0.95em; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>BUFN736 Replication Projects</h1>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="reflections.html">Reflections</a>
+            <a href="cv.html">CV</a>
+            <a href="fci-g-calculator.html">Financial Conditions</a>
+            <a href="tools.html">Tools</a>
+            <a href="private/index.html">Research Materials</a>
+            <a href="teaching.html">Teaching</a>
+        </nav>
+    </header>
+
+    <main>
+        <p>The capstone of <b>BUFN736: Quantitative Investment Strategies</b> (Term B, Fall 2026) was an individual backtesting project. Each student picked a strategy published in a leading finance journal, almost all between 2019 and 2025, and:</p>
+        <ol>
+            <li><b>Replicated the main result</b> from raw WRDS data (CRSP and Compustat): rebuilding the paper&rsquo;s headline portfolio sort, long-short spread or Fama-MacBeth slope over the authors&rsquo; sample, and explaining any gaps.</li>
+            <li><b>Tested it after the sample ended</b>, extending the backtest through 2025 and reading the result through the McLean&ndash;Pontiff lens: how much of the return survives out of sample and after publication.</li>
+            <li><b>Gave a portfolio manager&rsquo;s verdict:</b> would you put money into this strategy today, and what would make you stop?</li>
+        </ol>
+        <p>Each student delivered a Colab notebook that runs end to end from the raw data, a write-up of at most five pages, and a five-minute presentation. Students working on the same paper compared numbers but did their own code and analysis.</p>
+        <p class="back"><a href="teaching.html">&larr; Back to Teaching</a> &middot; <a href="bufn736-readings.html">Reading list &rarr;</a></p>
+
+        <h2>Papers replicated <span class="week-topic">&middot; 21 papers, 33 projects</span></h2>
+        <ul>
+            <li>Arnott, Brightman, Kalesnik &amp; Wu (2023), &ldquo;Earning Alpha by Avoiding the Index Rebalancing Crowd,&rdquo; <i>Financial Analysts Journal</i>.</li>
+            <li>Arnott, Harvey, Kalesnik &amp; Linnainmaa (2021), &ldquo;Reports of Value&rsquo;s Death May Be Greatly Exaggerated,&rdquo; <i>Financial Analysts Journal</i>.</li>
+            <li>Asness, Frazzini, Gormsen &amp; Pedersen (2020), &ldquo;Betting Against Correlation,&rdquo; <i>Journal of Financial Economics</i>. <span class="count">2 students</span></li>
+            <li>Atilgan, Bali, Demirtas &amp; Gunaydin (2020), &ldquo;Left-Tail Momentum,&rdquo; <i>Journal of Financial Economics</i>. <span class="count">3 students</span></li>
+            <li>Ball, Gerakos, Linnainmaa &amp; Nikolaev (2020), &ldquo;Earnings, Retained Earnings, and Book-to-Market in the Cross Section of Expected Returns,&rdquo; <i>Journal of Financial Economics</i>. <span class="count">2 students</span></li>
+            <li>Blanco, De Jesus &amp; Remesal (2023), &ldquo;Overlapping Momentum Portfolios,&rdquo; <i>Journal of Empirical Finance</i>. <span class="count">2 students</span></li>
+            <li>Blitz, Baltussen &amp; van Vliet (2020), &ldquo;When Equity Factors Drop Their Shorts,&rdquo; <i>Financial Analysts Journal</i>.</li>
+            <li>Borochin, Chang &amp; Wu (2020), &ldquo;The Information Content of the Term Structure of Risk-Neutral Skewness,&rdquo; <i>Journal of Empirical Finance</i>.</li>
+            <li>Chen &amp; Israelov (2024), &ldquo;Exclude with Impunity: Personalized Indexing and Stock Restrictions,&rdquo; <i>Financial Analysts Journal</i>.</li>
+            <li>Choy, Lewis &amp; Tan (2023), &ldquo;Can the Changes in Fundamentals Explain the Attenuation of Anomalies?,&rdquo; <i>Journal of Financial Economics</i>.</li>
+            <li>Cosemans &amp; Frehen (2021), &ldquo;Salience Theory and Stock Prices: Empirical Evidence,&rdquo; <i>Journal of Financial Economics</i>. <span class="count">3 students</span></li>
+            <li>Daniel, Hirshleifer &amp; Sun (2020), &ldquo;Short- and Long-Horizon Behavioral Factors,&rdquo; <i>Review of Financial Studies</i>.</li>
+            <li>Easterwood, Netter, Paye &amp; Stegemoller (2024), &ldquo;Taking Over the Size Effect: Asset Pricing Implications of Merger Activity,&rdquo; <i>Journal of Financial and Quantitative Analysis</i>.</li>
+            <li>Friewald, Nagler &amp; Wagner (2022), &ldquo;Debt Refinancing and Equity Returns,&rdquo; <i>Journal of Finance</i>.</li>
+            <li>Hong &amp; Li (2019), &ldquo;The Information Content of Sudden Insider Silence,&rdquo; <i>Journal of Financial and Quantitative Analysis</i>.</li>
+            <li>Huang (2022), &ldquo;The Momentum Gap and Return Predictability,&rdquo; <i>Review of Financial Studies</i>.</li>
+            <li>Jegadeesh &amp; Titman (1993), &ldquo;Returns to Buying Winners and Selling Losers: Implications for Stock Market Efficiency,&rdquo; <i>Journal of Finance</i>.</li>
+            <li>Keloharju, Linnainmaa &amp; Nyberg (2021), &ldquo;Are Return Seasonalities Due to Risk or Mispricing?,&rdquo; <i>Journal of Financial Economics</i>. <span class="count">4 students</span></li>
+            <li>Lou &amp; Polk (2022), &ldquo;Comomentum: Inferring Arbitrage Activity from Return Correlations,&rdquo; <i>Review of Financial Studies</i>.</li>
+            <li>Medhat &amp; Schmeling (2022), &ldquo;Short-term Momentum,&rdquo; <i>Review of Financial Studies</i>. <span class="count">3 students</span></li>
+            <li>Ying (2024), &ldquo;Gradual Information Diffusion Across Commonly Owned Firms,&rdquo; <i>Journal of Financial Economics</i>.</li>
+        </ul>
+    </main>
+
+    <div class="disclaimer">
+        The views expressed here are my own and do not necessarily represent those of the Federal Reserve Board or its staff.
+    </div>
+</body>
+</html>

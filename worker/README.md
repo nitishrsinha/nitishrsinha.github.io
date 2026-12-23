@@ -64,6 +64,10 @@ secrets/bindings are present.
   rebuilds (a minute or two). An optional folder (one level) organizes
   documents; folders appear automatically and the page only fetches dates for
   the folder in view, which keeps GitHub API usage low.
+- **Save links:** share a page from your phone to `/save/` (Android: install that page as
+  an app, then use Share; iPhone: a Shortcut that opens `/save/#url=<encoded link>`), or
+  use the Links panel. Links live in the voicememos database with a theme (`folder`) and
+  a status (`to_read` or `keep`). A link that can't be saved yet stays on the device.
 - **Remove:** click "delete" next to the document in the gate page and confirm
   with a fresh code. (Deleting from `private/` in the repo works too.)
 

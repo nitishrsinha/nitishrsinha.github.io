@@ -163,7 +163,7 @@
     .status-msg.ok { color: #1a7f37; }
     .status-msg.err { color: #b02a37; }
 
-    .hidden { display: none; }
+    .hidden { display: none !important; }
 
     /* ---- Document list ---- */
     .doc-list {
@@ -286,6 +286,7 @@
 
     .link-list li {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       gap: 10px;
       padding: 7px 0;
@@ -298,7 +299,8 @@
       color: var(--blue);
       text-decoration: none;
       font-weight: 600;
-      flex: 1;
+      flex: 1 1 100%;
+      overflow-wrap: anywhere;
     }
 
     .link-list a:hover { text-decoration: underline; }
@@ -349,11 +351,32 @@
     .link-url {
       color: var(--muted);
       font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 200px;
+      overflow-wrap: anywhere;
     }
+
+    .link-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .link-nav button, .link-actions button, .link-actions select {
+      background: #fff;
+      color: var(--blue);
+      border: 1px solid var(--rule-thick);
+      border-radius: 18px;
+      font-size: 14px;
+      min-height: 36px;
+      padding: 5px 13px;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .link-nav button[aria-pressed="true"] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      font-weight: 600;
+    }
+    .link-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .link-actions select { width: 118px; }
+    .link-actions .link-delete { color: #b02a37; }
+    .add-link-form select { font-size: 16px; padding: 7px; }
+    .add-link-form input { font-size: 16px; }
 
     /* ---- Memos panel ---- */
     .memo-item {
@@ -484,14 +507,24 @@
       <p class="status-msg" id="doc-msg"></p>
 
       <div class="side-panel" id="links-panel" style="display:none">
-        <h3>Links</h3>
+        <h3 id="links-title">Links</h3>
+        <div class="link-nav" id="link-nav"></div>
+        <p class="panel-status" id="link-status" role="status"></p>
+        <form class="add-link-form hidden" id="reauth-form">
+          <input type="text" id="reauth-code" inputmode="numeric" autocomplete="one-time-code"
+                 maxlength="7" placeholder="6-digit code" aria-label="6-digit code" required />
+          <button type="submit" id="reauth-button">Continue</button>
+        </form>
         <ul class="link-list" id="link-list"></ul>
         <form class="add-link-form" id="add-link-form">
           <input type="url" id="link-url" placeholder="https://…" required />
-          <input type="text" id="link-label" placeholder="Label" required />
-          <button type="submit">Add link</button>
+          <input type="text" id="link-label" placeholder="Title (optional)" />
+          <select id="link-new-status" aria-label="Status">
+            <option value="to_read">To read</option>
+            <option value="keep">Keep</option>
+          </select>
+          <button type="submit" id="add-link-button">Add link</button>
         </form>
-        <p class="panel-status" id="link-status"></p>
       </div>
 
       <div class="side-panel" id="memos-panel" style="display:none">
@@ -538,6 +571,7 @@
     </div>
   </div>
 
+  <script src="../save/links.js"></script>
   <script>
     // Set after `wrangler deploy` prints the URL of the research-gate worker.
     const WORKER_URL = "https://research-gate.nitish-ranjan.workers.dev";
@@ -565,7 +599,10 @@
       lockedView.classList.toggle("hidden", unlocked);
       unlockedView.classList.toggle("hidden", !unlocked);
       if (unlocked) {
-        loadDocList();
+        // wait for the document list above it, which would push the panel down again
+        loadDocList().then(() => {
+          if (location.hash === "#to-read") document.getElementById("links-panel").scrollIntoView();
+        });
         loadLinks(currentFolder);
         loadMemos(currentFolder);
       } else {
@@ -590,8 +627,10 @@
         const res = await fetch(
           GITHUB_CONTENTS_BASE + (folder ? "/" + encodeURIComponent(folder) : "") + "?ref=main"
         );
-        if (!res.ok) throw new Error(res.status);
-        const entries = await res.json();
+        // 404 inside a folder: a theme that holds only links
+        if (!res.ok && !(folder && res.status === 404)) throw new Error(res.status);
+        const entries = res.ok ? await res.json() : [];
+        if (folder !== currentFolder) return;
         // folders are shown at the root level only (publishing is one level deep)
         folderList = folder ? [] : entries.filter((e) => e.type === "dir").map((e) => e.name);
         docList = entries.filter(
@@ -619,7 +658,9 @@
 
     function openFolder(folder) {
       currentFolder = folder;
-      document.getElementById("publish-folder").value = folder;
+      linkView = "theme";
+      // link-only themes may have names (e.g. with spaces) that can't be document folders
+      document.getElementById("publish-folder").value = /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(folder) ? folder : "";
       loadDocList();
       loadLinks(folder);
       loadMemos(folder);
@@ -769,7 +810,9 @@
     document.getElementById("lock-button").addEventListener("click", () => {
       localStorage.removeItem(PASSPHRASE_KEY);
       localStorage.removeItem(EXPIRATION_KEY);
-      localStorage.removeItem(MEMO_SESSION_KEY);
+      R.lock();
+      document.getElementById("link-list").textContent = "";
+      document.getElementById("memo-list").textContent = "";
       render();
     });
 
@@ -874,42 +917,132 @@
     });
 
     // ---- Links ----
+    // Saving from a phone's Share menu happens in ../save/; both use ../save/links.js.
 
-    function memoSession() {
-      return localStorage.getItem(MEMO_SESSION_KEY) || "";
+    const R = ResearchLinks;
+    const linkStatus = document.getElementById("link-status");
+    let linkView = location.hash === "#to-read" ? "to_read" : "theme"; // "theme" follows currentFolder
+    let linkThemes = R.cachedThemes();
+    let linkCounts = {};
+    let linkLoad = 0;
+    let afterReauth = null;
+
+    const memoSession = () => R.session();
+
+    function sayLink(kind, text) {
+      linkStatus.className = "panel-status" + (kind ? " " + kind : "");
+      linkStatus.textContent = text || "";
     }
 
-    async function loadLinks(folder) {
-      const panel = document.getElementById("links-panel");
-      const list = document.getElementById("link-list");
-      const session = memoSession();
-      panel.style.display = "";
-      if (!session) {
-        list.innerHTML = "<li><span class='panel-empty'>Session expired — lock and re-enter your code to load links.</span></li>";
-        return;
-      }
-      list.innerHTML = "<li style='color:#888;font-size:14px'>Loading…</li>";
+    /** Run a link action; if the session has expired, ask for a code and then run it again. */
+    async function withSession(action) {
       try {
-        const res = await fetch(
-          `${WORKER_URL}/links?folder=${encodeURIComponent(folder)}`,
-          { headers: { Authorization: `Bearer ${session}` } }
-        );
-        if (res.status === 401) {
-          list.innerHTML = "<li><span class='panel-empty'>Session expired — lock and re-enter your code to load links.</span></li>";
-          return;
+        await action();
+      } catch (err) {
+        if (err.kind === "expired") {
+          afterReauth = action;
+          document.getElementById("reauth-form").classList.remove("hidden");
+          sayLink("err", "Your session has expired. Enter a new code to continue.");
+        } else {
+          sayLink("err", err.message);
         }
-        const data = await res.json().catch(() => ({}));
-        renderLinks(data.links || []);
-      } catch {
-        list.innerHTML = "<li style='color:#888;font-size:14px'>Could not load links.</li>";
       }
+    }
+
+    document.getElementById("reauth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("reauth-code");
+      const button = document.getElementById("reauth-button");
+      button.disabled = true;
+      sayLink("", "Checking the code…");
+      try {
+        await R.unlock(input.value.replace(/\s/g, ""));
+      } catch (err) {
+        sayLink("err", err.message);
+        return;
+      } finally {
+        button.disabled = false;
+        input.value = "";
+      }
+      e.target.classList.add("hidden");
+      sayLink();
+      const action = afterReauth;
+      afterReauth = null;
+      loadMemos(currentFolder);
+      if (action) await withSession(action);
+      loadLinks(currentFolder);
+    });
+
+    function loadLinks() {
+      document.getElementById("links-panel").style.display = "";
+      return withSession(fetchLinks);
+    }
+
+    async function fetchLinks() {
+      const list = document.getElementById("link-list");
+      const turn = ++linkLoad;
+      renderLinkNav();
+      list.innerHTML = "<li><span class='panel-empty'>Loading…</span></li>";
+      const query = linkView === "to_read"
+        ? "?all=1&status=to_read"
+        : "?folder=" + encodeURIComponent(currentFolder);
+      try {
+        const [data, themes] = await Promise.all([R.api("GET", "/links" + query), R.loadThemes()]);
+        if (turn !== linkLoad) return; // a newer view was opened meanwhile
+        linkThemes = themes.names;
+        linkCounts = themes.counts;
+        renderLinkNav();
+        renderLinks(data.links || []);
+      } catch (err) {
+        if (turn !== linkLoad) return;
+        list.innerHTML = "<li><span class='panel-empty'>Links not loaded.</span></li>";
+        throw err;
+      }
+    }
+
+    function openLinkView(view, folder) {
+      linkView = view;
+      sayLink();
+      if (view === "theme" && folder !== currentFolder) openFolder(folder);
+      else loadLinks();
+    }
+
+    function renderLinkNav() {
+      const nav = document.getElementById("link-nav");
+      nav.textContent = "";
+      const add = (text, active, onClick) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = text;
+        button.setAttribute("aria-pressed", String(active));
+        button.addEventListener("click", onClick);
+        nav.appendChild(button);
+      };
+      const unread = Object.values(linkCounts).reduce((n, t) => n + t.to_read, 0);
+      add(`All to read (${unread})`, linkView === "to_read", () => openLinkView("to_read"));
+      for (const folder of R.mergeThemes(linkThemes, [currentFolder]).concat("").sort()) {
+        const count = linkCounts[folder] ? linkCounts[folder].total : 0;
+        add(`${R.themeName(folder)} (${count})`, linkView === "theme" && folder === currentFolder,
+          () => openLinkView("theme", folder));
+      }
+      add("+ New theme", false, () => {
+        const name = R.matchTheme(window.prompt("Name for the new theme:") || "", linkThemes);
+        if (!name) return;
+        openLinkView("theme", name);
+        if (!linkThemes.includes(name)) sayLink("", "Add a first link to keep this theme.");
+      });
+      document.getElementById("links-title").textContent =
+        linkView === "to_read" ? "Links — to read" : "Links — " + R.themeName(currentFolder);
+      document.getElementById("add-link-button").textContent =
+        "Add to " + R.themeName(currentFolder);
     }
 
     function renderLinks(links) {
       const list = document.getElementById("link-list");
       list.innerHTML = "";
       if (!links.length) {
-        list.innerHTML = "<li><span class='panel-empty'>No links yet.</span></li>";
+        list.innerHTML = "<li><span class='panel-empty'>" +
+          (linkView === "to_read" ? "Nothing left to read." : "No links in this theme yet.") + "</span></li>";
         return;
       }
       for (const link of links) {
@@ -919,67 +1052,88 @@
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = link.label;
-        const urlSpan = document.createElement("span");
-        urlSpan.className = "link-url";
-        try { urlSpan.textContent = new URL(link.url).hostname; } catch { urlSpan.textContent = ""; }
+        const info = document.createElement("span");
+        info.className = "link-url";
+        info.textContent = [
+          R.hostOf(link.url),
+          linkView === "to_read" ? R.themeName(link.folder) : R.STATUS_LABEL[link.status],
+        ].join(" · ");
+
+        const actions = document.createElement("span");
+        actions.className = "link-actions";
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        const next = link.status === "to_read" ? "keep" : "to_read";
+        toggle.textContent = next === "keep" ? "Read, keep it" : "Mark to read";
+        toggle.addEventListener("click", () => changeLink(link, { status: next }));
+
+        const move = document.createElement("select");
+        move.setAttribute("aria-label", "Move “" + link.label + "” to a theme");
+        move.add(new Option("Move to…", "", true, true));
+        for (const folder of ["", ...linkThemes]) {
+          if (folder !== link.folder) move.add(new Option(R.themeName(folder), "=" + folder));
+        }
+        move.add(new Option("+ New theme", "new"));
+        move.addEventListener("change", () => {
+          const folder = move.value === "new"
+            ? R.matchTheme(window.prompt("Name for the new theme:") || "", linkThemes)
+            : move.value.slice(1);
+          const cancelled = move.value === "new" && !folder;
+          move.selectedIndex = 0;
+          if (!cancelled) changeLink(link, { folder });
+        });
+
         const del = document.createElement("button");
+        del.type = "button";
         del.className = "link-delete";
-        del.textContent = "remove";
-        del.addEventListener("click", () => deleteLink(link.id));
-        li.appendChild(a);
-        li.appendChild(urlSpan);
-        li.appendChild(del);
+        del.textContent = "Remove";
+        del.addEventListener("click", () => {
+          if (window.confirm("Remove “" + link.label + "”?")) removeLink(link);
+        });
+        actions.append(toggle, move, del);
+        li.append(a, info, actions);
         list.appendChild(li);
       }
     }
 
-    async function deleteLink(id) {
-      const session = memoSession();
-      if (!session) return;
-      const status = document.getElementById("link-status");
-      status.textContent = "Removing…";
-      status.className = "panel-status";
-      try {
-        const res = await fetch(`${WORKER_URL}/links`, {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session, id }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { status.className = "panel-status err"; status.textContent = data.error || "Could not remove."; return; }
-        status.textContent = "";
-        loadLinks(currentFolder);
-      } catch {
-        status.className = "panel-status err";
-        status.textContent = "Could not reach the service.";
-      }
+    function changeLink(link, change) {
+      return withSession(async () => {
+        sayLink("", "Updating…");
+        const { link: now } = await R.api("PATCH", "/links", { id: link.id, ...change });
+        await fetchLinks();
+        sayLink("ok", `“${now.label}” is now in ${R.themeName(now.folder)}, marked ${R.STATUS_LABEL[now.status]}.`);
+      });
     }
 
-    document.getElementById("add-link-form").addEventListener("submit", async (e) => {
+    function removeLink(link) {
+      return withSession(async () => {
+        sayLink("", "Removing…");
+        await R.api("DELETE", "/links", { id: link.id });
+        await fetchLinks();
+        sayLink("ok", `Removed “${link.label}”.`);
+      });
+    }
+
+    document.getElementById("add-link-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const session = memoSession();
-      if (!session) return;
+      const form = e.target;
       const url = document.getElementById("link-url").value.trim();
-      const label = document.getElementById("link-label").value.trim();
-      const status = document.getElementById("link-status");
-      status.textContent = "Saving…";
-      status.className = "panel-status";
-      try {
-        const res = await fetch(`${WORKER_URL}/links`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ session, url, label, folder: currentFolder }),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { status.className = "panel-status err"; status.textContent = data.error || "Could not save."; return; }
-        document.getElementById("link-url").value = "";
-        document.getElementById("link-label").value = "";
-        status.textContent = "";
-        loadLinks(currentFolder);
-      } catch {
-        status.className = "panel-status err";
-        status.textContent = "Could not reach the service.";
-      }
+      const label = document.getElementById("link-label").value.trim() || R.guessLabel(url);
+      const status = document.getElementById("link-new-status").value;
+      const folder = currentFolder;
+      withSession(async () => {
+        sayLink("", "Saving…");
+        const { link, duplicate } = await R.api("POST", "/links", { url, label, folder, status });
+        form.reset(); // only once saved, so an error never loses what was typed
+        await fetchLinks();
+        const where = `${R.themeName(link.folder)}, marked ${R.STATUS_LABEL[link.status]}`;
+        if (duplicate) sayLink("", `You already saved this link in ${where}. Nothing was changed.`);
+        else sayLink("ok", `Saved “${link.label}” to ${where}.`);
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      if (location.hash === "#to-read" && memoSession()) openLinkView("to_read");
     });
 
     // ---- Memos ----
@@ -990,7 +1144,7 @@
       const session = memoSession();
       panel.style.display = "";
       if (!session) {
-        container.innerHTML = "<p class='panel-empty'>Session expired — lock and re-enter your code to load voice memos.</p>";
+        container.innerHTML = "<p class='panel-empty'>Session expired — enter a code in the Links panel above to load voice memos.</p>";
         return;
       }
       container.innerHTML = "<p class='panel-empty'>Loading…</p>";
@@ -1003,7 +1157,7 @@
           : `${WORKER_URL}/memos?today=1`;
         const res = await fetch(url, { headers: { Authorization: `Bearer ${session}` } });
         if (res.status === 401) {
-          container.innerHTML = "<p class='panel-empty'>Session expired — lock and re-enter your code to load voice memos.</p>";
+          container.innerHTML = "<p class='panel-empty'>Session expired — enter a code in the Links panel above to load voice memos.</p>";
           return;
         }
         const data = await res.json().catch(() => ({}));

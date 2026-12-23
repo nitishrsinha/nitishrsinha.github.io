@@ -16,9 +16,13 @@
  * POST /memos   {"session": "<uuid>", "transcript": "...", "tags": "...", "mode": "free"}
  *                 -> creates a text memo in the voicememos DB.
  * GET  /links   -> proxies links for a folder (requires Authorization: Bearer <memo_session>)
- *                  query params: folder
- * POST /links   {"session": "<uuid>", "url": "...", "label": "...", "folder": "..."}
- *                 -> creates a link in the voicememos DB.
+ *                  query params: folder, or all=1 for every folder; status=to_read|keep
+ * GET  /links/themes -> folders in use, with total and to-read counts (same auth)
+ * POST /links   {"session": "<uuid>", "url": "...", "label": "...", "folder": "...", "status": "to_read"}
+ *                 -> creates a link in the voicememos DB; a URL already saved comes back
+ *                    unchanged with "duplicate": true.
+ * PATCH /links  {"session": "<uuid>", "id": "<link-id>", "status": "keep", "folder": "..."}
+ *                 -> changes a link's status and/or folder.
  * DELETE /links {"session": "<uuid>", "id": "<link-id>"}
  *                 -> deletes a link.
  *
@@ -383,14 +387,14 @@ async function handleMemoOrLink(env, request, url, corsHeaders) {
   // Service binding: the hostname is ignored, requests go to the bound worker.
   const voiceFetch = (u, init) => env.VOICE.fetch(u, init);
 
-  // Session token comes from Authorization header for GET, from body for POST/DELETE
+  // Session token comes from Authorization header for GET, from body otherwise
   let sessionToken = null;
   let bodyForForward = null;
 
   if (request.method === "GET") {
     const auth = String(request.headers.get("Authorization") || "");
     sessionToken = auth.startsWith("Bearer ") ? auth.slice(7).trim() : null;
-  } else if (request.method === "POST" || request.method === "DELETE") {
+  } else if (["POST", "PATCH", "DELETE"].includes(request.method)) {
     let body = {};
     try { body = await request.json(); } catch { return json({ error: "invalid JSON body" }, 400, corsHeaders); }
     sessionToken = String(body.session || "").trim();
@@ -437,26 +441,34 @@ async function handleMemoOrLink(env, request, url, corsHeaders) {
     return json(data, res.status, corsHeaders);
   }
 
-  if (url.pathname === "/links" && request.method === "GET") {
-    const folder = String(url.searchParams.get("folder") ?? "");
-    const voiceUrl = `${base}/api/external/links?folder=${encodeURIComponent(folder)}`;
-    const res = await voiceFetch(voiceUrl, {
+  if ((url.pathname === "/links" || url.pathname === "/links/themes") && request.method === "GET") {
+    const params = new URLSearchParams();
+    for (const key of ["folder", "status", "all"]) {
+      const v = url.searchParams.get(key);
+      if (v) params.set(key, v);
+    }
+    const res = await voiceFetch(`${base}/api/external${url.pathname}?${params}`, {
       headers: { Authorization: `Bearer ${env.VOICE_EXTERNAL_KEY}` },
     });
     const data = await res.json().catch(() => ({}));
     return json(data, res.status, corsHeaders);
   }
 
-  if (url.pathname === "/links" && request.method === "POST") {
-    const { url: linkUrl, label, folder } = bodyForForward;
-    const res = await voiceFetch(`${base}/api/external/links`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${env.VOICE_EXTERNAL_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ url: linkUrl, label, folder: folder ?? "" }),
-    });
+  if (url.pathname === "/links" && (request.method === "POST" || request.method === "PATCH")) {
+    const { id, url: linkUrl, label, folder, status } = bodyForForward;
+    const isPatch = request.method === "PATCH";
+    if (isPatch && !id) return json({ error: "id is required" }, 400, corsHeaders);
+    const res = await voiceFetch(
+      `${base}/api/external/links${isPatch ? "/" + encodeURIComponent(id) : ""}`,
+      {
+        method: request.method,
+        headers: {
+          Authorization: `Bearer ${env.VOICE_EXTERNAL_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(isPatch ? { folder, status } : { url: linkUrl, label, folder: folder ?? "", status }),
+      }
+    );
     const data = await res.json().catch(() => ({}));
     return json(data, res.status, corsHeaders);
   }
@@ -479,7 +491,7 @@ export default {
   async fetch(request, env) {
     const corsHeaders = {
       "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "https://nitishrsinha.github.io",
-      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
     };
 
@@ -507,7 +519,7 @@ export default {
     }
 
     // Memo and link routes use session token auth (no TOTP per-request)
-    if (url.pathname === "/memos" || url.pathname === "/links") {
+    if (url.pathname === "/memos" || url.pathname === "/links" || url.pathname === "/links/themes") {
       return handleMemoOrLink(env, request, url, corsHeaders);
     }
 

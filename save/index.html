@@ -9,6 +9,8 @@
   <meta name="theme-color" content="#0b5bd3" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <meta name="apple-mobile-web-app-title" content="Research" />
   <style>
     :root { --blue: #0b5bd3; --text: #111; --muted: #444; --rule: #dfe3e8; --ok: #1a7f37; --err: #b02a37; }
     * { box-sizing: border-box; }
@@ -69,6 +71,7 @@
     </div>
 
     <form id="save-form" novalidate>
+      <button type="button" id="paste">Paste copied link</button>
       <div class="field">
         <label for="url">Link</label>
         <input type="url" id="url" placeholder="https://…" autocomplete="off" autocapitalize="off" />
@@ -177,10 +180,13 @@
       }
     }
 
+    const showPaste = () => $("paste").classList.toggle("hidden", Boolean($("url").value.trim()));
+
     function edit(item) {
       current = item;
       $("url").value = item.url;
       $("label").value = item.label;
+      showPaste();
       document.querySelector(`input[name="status"][value="${item.status}"]`).checked = true;
       renderThemes();
       renderWaiting();
@@ -207,7 +213,29 @@
         $("new-theme").classList.toggle("hidden", !isNew);
         if (isNew) $("new-theme").focus();
       }
+      if (e.target.id === "url") showPaste();
       readForm();
+    });
+
+    // The phone asks for permission here; iPhones show a small "Paste" bubble to tap.
+    $("paste").addEventListener("click", async () => {
+      let text;
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        say("err", "The phone didn't allow pasting. Try again and tap “Paste” when it appears, or press and hold in the Link box.");
+        return;
+      }
+      const copied = R.parseShared(new URLSearchParams({ text }));
+      if (!copied || !copied.url) {
+        say("err", "There's no link on the clipboard. Copy the link first, then come back and tap “Paste copied link”.");
+        return;
+      }
+      readForm(); // keep a theme or status already chosen
+      say();
+      edit({ ...current, url: copied.url, label: current.label || copied.label });
+      R.keepPending(current);
+      if (!R.session()) $("code").focus();
     });
 
     function finish(kind, text) {
@@ -315,7 +343,7 @@
       };
     }
 
-    $("another").addEventListener("click", () => { say(); edit(blankItem()); $("url").focus(); });
+    $("another").addEventListener("click", () => { say(); edit(blankItem()); $("paste").focus(); });
     $("next-pending").addEventListener("click", () => { say(); edit(R.pending()[0]); });
 
     /** Links arrive as ?url=&title=&text= (Android) or #url=&title= (iPhone Shortcut). */

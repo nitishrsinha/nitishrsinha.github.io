@@ -439,6 +439,7 @@
 
     /* ---- Attention chart ---- */
     #attention-panel { --s0: #257de0; --s1: #f47230; --s2: #00b894; }
+    #attention-view { margin: 12px 0 0; }
     .att-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 14px 0 4px; font-size: 0.85em; color: #2c2c2c; }
     .att-legend i, .att-tip i { display: inline-block; width: 14px; height: 0; border-top: 3px solid; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
     .att-plot { position: relative; }
@@ -562,6 +563,10 @@
         <p class="panel-empty" id="attention-status" role="status"></p>
         <div id="attention-body" class="hidden">
           <p class="panel-empty">Posts on X each week about three economic topics.</p>
+          <div class="link-nav" id="attention-view" role="group" aria-label="Scale">
+            <button type="button" data-view="posts" aria-pressed="true">Post counts</button>
+            <button type="button" data-view="index" aria-pressed="false">Compared with average</button>
+          </div>
           <div class="att-legend"></div>
           <div class="att-plot"></div>
           <details><summary>Show as a table</summary><div class="att-table"></div></details>

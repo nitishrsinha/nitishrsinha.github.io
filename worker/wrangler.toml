@@ -24,3 +24,9 @@ id = "d609d0fe8a30401ea162ad07ab24d961"
 [[services]]
 binding = "VOICE"
 service = "voicememos"
+
+# The X economic monitor's database (project x-econ-monitor); this worker only reads it.
+[[d1_databases]]
+binding = "XMONITOR"
+database_name = "x-monitor-db"
+database_id = "80bbad17-7c5c-4e03-89f0-6cd65a8fbe2e"

@@ -133,8 +133,23 @@
             display: flex;
             flex-wrap: wrap;
             gap: 4px 18px;
-            padding: 10px 0;
+            position: relative;
+            padding: 10px 0 10px 42px;
             border-top: 1px solid #e5e5e5;
+        }
+
+        .search-list svg {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 28px;
+            fill: none;
+            stroke: #1565c0;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .search-list span {
@@ -187,16 +202,27 @@
             <p class="leaving-note">These links open X (x.com) in a new tab. You are leaving my site, and I don't control what appears there.</p>
             <ul class="search-list">
                 <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="5" width="14" height="14" rx="2"/>
+                        <rect x="9" y="9" width="6" height="6" rx="1"/>
+                        <path d="M8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3M19 8h3m-3 4h3m-3 4h3"/>
+                    </svg>
                     <span>Semiconductors &amp; AI Infrastructure</span>
                     <a href="https://x.com/search?q=%28semiconductor+OR+semiconductors+OR+TSMC+OR+HBM+OR+%22AI+chips%22+OR+%22chip+exports%22+OR+%22export+controls%22+OR+%22advanced+packaging%22+OR+%22AI+data+center%22+OR+%22AI+data+centers%22+OR+%22GPU+supply%22%29+min_faves%3A100+min_retweets%3A20+lang%3Aen+-filter%3Aretweets&amp;src=typed_query&amp;f=top" target="_blank" rel="noopener noreferrer" aria-label="Semiconductors &amp; AI Infrastructure: popular posts on X, opens in a new tab">Popular posts</a>
                     <a href="https://x.com/search?q=%28from%3ABISgov+OR+from%3ACommerceGov+OR+from%3ASIAAmerica+OR+from%3Adylan522p+OR+from%3Acrmiller1+OR+from%3Ajukan05+OR+from%3Alithos_graphein+OR+from%3Asaranormous+OR+from%3Abenthompson+OR+from%3Akarpathy+OR+from%3ADrJimFan%29+-filter%3Aretweets&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer" aria-label="Semiconductors &amp; AI Infrastructure: latest from selected accounts on X, opens in a new tab">Selected accounts</a>
                 </li>
                 <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M2 8 12 3l10 5H2ZM5 11v7m4.67-7v7m4.66-7v7M19 11v7M3 18h18M2 21h20"/>
+                    </svg>
                     <span>Banking &amp; Financial Stability</span>
                     <a href="https://x.com/search?q=%28%22bank+capital%22+OR+%22Basel+III%22+OR+%22bank+failure%22+OR+%22bank+failures%22+OR+%22bank+regulation%22+OR+%22bank+supervision%22+OR+%22deposit+insurance%22+OR+%22uninsured+deposits%22+OR+%22financial+stability%22+OR+%22discount+window%22+OR+%22private+credit%22%29+min_faves%3A50+min_retweets%3A10+lang%3Aen+-filter%3Aretweets&amp;src=typed_query&amp;f=top" target="_blank" rel="noopener noreferrer" aria-label="Banking &amp; Financial Stability: popular posts on X, opens in a new tab">Popular posts</a>
                     <a href="https://x.com/search?q=%28from%3AFederalReserve+OR+from%3AFDICgov+OR+from%3AUSOCC+OR+from%3ABIS_org+OR+from%3ABankPolicy+OR+from%3Abaerheel+OR+from%3Ajeremykress+OR+from%3AAaronDKlein+OR+from%3AProfKateJudge+OR+from%3ALevMenand+OR+from%3Amatt_levine%29+-filter%3Aretweets&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer" aria-label="Banking &amp; Financial Stability: latest from selected accounts on X, opens in a new tab">Selected accounts</a>
                 </li>
                 <li>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 3v18h18M6 15l5-6 4 3 6-7m-5 0h5v5"/>
+                    </svg>
                     <span>Macroeconomics &amp; Monetary Policy</span>
                     <a href="https://x.com/search?q=%28%22Federal+Reserve%22+OR+FOMC+OR+%22monetary+policy%22+OR+%22rate+cut%22+OR+%22rate+cuts%22+OR+%22rate+hike%22+OR+%22core+PCE%22+OR+%22core+inflation%22+OR+%22jobs+report%22+OR+%22nonfarm+payrolls%22+OR+%22Treasury+yields%22%29+min_faves%3A100+min_retweets%3A20+lang%3Aen+-filter%3Aretweets&amp;src=typed_query&amp;f=top" target="_blank" rel="noopener noreferrer" aria-label="Macroeconomics &amp; Monetary Policy: popular posts on X, opens in a new tab">Popular posts</a>
                     <a href="https://x.com/search?q=%28from%3AFederalReserve+OR+from%3AUSTreasury+OR+from%3ABLS_gov+OR+from%3ABEA_News+OR+from%3ANewYorkFed+OR+from%3ANickTimiraos+OR+from%3Ajasonfurman+OR+from%3AClaudia_Sahm+OR+from%3AJustinWolfers+OR+from%3ABetseyStevenson+OR+from%3ANeil_Irwin+OR+from%3Aomairsharif+OR+from%3AJosephPolitano%29+-filter%3Aretweets&amp;src=typed_query&amp;f=live" target="_blank" rel="noopener noreferrer" aria-label="Macroeconomics &amp; Monetary Policy: latest from selected accounts on X, opens in a new tab">Selected accounts</a>

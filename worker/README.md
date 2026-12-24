@@ -69,8 +69,8 @@ secrets/bindings are present.
   use the Links panel. Links live in the voicememos database with a theme (`folder`) and
   a status (`to_read` or `keep`). A link that can't be saved yet stays on the device.
 - **Attention chart:** "A Weekly Measure of Attention" is read from the X monitor's database by
-  `GET /attention` (needs an unlocked session; returns the index only, no post counts). It adds the
-  finished weeks of a month on the 1st of the next one. Drawn by `private/attention.js`.
+  `GET /attention` (needs an unlocked session; returns weekly post counts). A finished week appears after
+  Monday morning's collection. Drawn by `private/attention.js`.
 - **Remove:** click "delete" next to the document in the gate page and confirm
   with a fresh code. (Deleting from `private/` in the repo works too.)
 

@@ -23,7 +23,7 @@
  *                    unchanged with "duplicate": true.
  * PATCH /links  {"session": "<uuid>", "id": "<link-id>", "status": "keep", "folder": "..."}
  *                 -> changes a link's status and/or folder.
- * GET  /attention -> weekly attention index per topic, from the X monitor database
+ * GET  /attention -> weekly post counts per topic, from the X monitor database
  *                  (requires Authorization: Bearer <memo_session>)
  * DELETE /links {"session": "<uuid>", "id": "<link-id>"}
  *                 -> deletes a link.
@@ -490,7 +490,8 @@ async function handleMemoOrLink(env, request, url, corsHeaders) {
   return json({ error: "not found" }, 404, corsHeaders);
 }
 
-const ATTENTION_BASE = { from: "2025-12-22", to: "2026-12-20" }; // 52 Monday-to-Sunday weeks
+const ATTENTION_FROM = "2025-12-22"; // the first Monday with counts
+const ATTENTION_SEARCH_DATE = "2026-12-20"; // the search in use on this day defines each series
 const ATTENTION_TOPICS = [
   ["semiconductors", "Semiconductors & AI"],
   ["macro", "Macro & monetary policy"],
@@ -498,23 +499,20 @@ const ATTENTION_TOPICS = [
 ];
 const plusDays = (date, n) => new Date(Date.parse(date) + n * 86400000).toISOString().slice(0, 10);
 
-/** Each topic's weekly posts as an index: 100 = its average week in the base period. */
-export async function attentionIndex(db, today) {
-  // Updated monthly: only weeks that ended before this month began. The base period always shows.
-  const monthStart = today.slice(0, 7) + "-01";
+/** Matching posts on X per topic for each finished Monday-to-Sunday week (UTC). */
+export async function weeklyAttention(db, today) {
   const weeks = [];
-  for (let w = ATTENTION_BASE.from; plusDays(w, 6) <= ATTENTION_BASE.to || plusDays(w, 6) < monthStart; w = plusDays(w, 7)) {
-    weeks.push(w);
-  }
+  for (let w = ATTENTION_FROM; plusDays(w, 6) < today; w = plusDays(w, 7)) weeks.push(w);
   // Days counted with a different search are left out: a gap is honest, a false jump is not.
   const { results } = await db.prepare(
     `SELECT d.topic, d.date_utc, d.post_count FROM topic_daily d
      JOIN topic_daily b ON b.topic = d.topic AND b.date_utc = ?1 AND b.query_hash = d.query_hash
      WHERE d.date_utc BETWEEN ?2 AND ?3`
-  ).bind(ATTENTION_BASE.to, ATTENTION_BASE.from, plusDays(weeks[weeks.length - 1], 6)).all();
+  ).bind(ATTENTION_SEARCH_DATE, ATTENTION_FROM, today).all();
   const counts = new Map(results.map((r) => [`${r.topic} ${r.date_utc}`, r.post_count]));
-  const topics = ATTENTION_TOPICS.map(([key, name]) => {
-    const totals = weeks.map((w) => {
+  const topics = ATTENTION_TOPICS.map(([key, name]) => ({
+    name,
+    posts: weeks.map((w) => {
       let sum = 0;
       for (let i = 0; i < 7; i++) {
         const n = counts.get(`${key} ${plusDays(w, i)}`);
@@ -522,13 +520,15 @@ export async function attentionIndex(db, today) {
         sum += n;
       }
       return sum;
-    });
-    const base = totals.filter((t, i) => t !== null && weeks[i] <= ATTENTION_BASE.to);
-    const mean = base.reduce((s, t) => s + t, 0) / base.length;
-    if (!mean) throw new Error(`no base data for ${key}`);
-    return { name, index: totals.map((t) => (t === null ? null : Math.round((100 * t) / mean))) };
-  });
-  return { base: ATTENTION_BASE, weeks, topics };
+    }),
+  }));
+  // Sunday's count arrives with Monday morning's collection; until then the new week isn't shown.
+  while (weeks.length && topics.every((t) => t.posts[weeks.length - 1] === null)) {
+    weeks.pop();
+    topics.forEach((t) => t.posts.pop());
+  }
+  if (!weeks.length) throw new Error("no counts");
+  return { weeks, topics };
 }
 
 async function handleAttention(env, request, corsHeaders) {
@@ -539,7 +539,7 @@ async function handleAttention(env, request, corsHeaders) {
   }
   if (!env.XMONITOR) return json({ error: "attention data not configured" }, 503, corsHeaders);
   try {
-    return json(await attentionIndex(env.XMONITOR, new Date().toISOString().slice(0, 10)), 200, corsHeaders);
+    return json(await weeklyAttention(env.XMONITOR, new Date().toISOString().slice(0, 10)), 200, corsHeaders);
   } catch (e) {
     console.error("attention", e.message);
     return json({ error: "attention data unavailable" }, 502, corsHeaders);

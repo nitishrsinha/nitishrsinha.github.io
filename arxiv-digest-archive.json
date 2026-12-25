@@ -1,6 +1,55 @@
 {
  "days": [
   {
+   "date": "2026-12-24",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.40417v1",
+     "title": "Entering the Index: Do AI Benchmark Scores Respond to a Leading Leaderboard?",
+     "authors": [
+      "Yukun Zhang",
+      "Qiqi Xu"
+     ],
+     "date": "2026-12-24",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "AI models released after a benchmark enters a leading leaderboard index score 0.37 SD higher on it, though causality is not identified.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-25"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.40114v1",
+     "title": "Youth Employment Shares and Prime-Age Educational Upgrading in AI-Exposed Occupations in Korea",
+     "authors": [
+      "Jiseon Heo",
+      "Myeonghyeon Jang"
+     ],
+     "date": "2026-12-24",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Falling youth employment shares in AI-exposed Korean occupations mainly reflect rising prime-age employment, driven largely by educational upgrading of established workers, not youth job losses.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-25"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.40607v1",
+     "title": "Sweat and Subjectivity Copyright Impulses",
+     "authors": [
+      "Danny Friedmann"
+     ],
+     "date": "2026-12-24",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Argues courts are reviving sweat-of-the-brow and aesthetic-merit doctrines when regulating AI-assisted works, and proposes copyright reforms centred on human expressive choice.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-25"
+    }
+   ]
+  },
+  {
    "date": "2026-12-23",
    "papers": [
     {
@@ -60,6 +109,24 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-24"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.39967v1",
+     "title": "The Cost of Going Wide: LLM Training across Geo-Distributed GPU Networks",
+     "authors": [
+      "Rabimba Karanjai",
+      "Yang Lu",
+      "Jianyi Yang",
+      "Lei Xu",
+      "Weidong Shi"
+     ],
+     "date": "2026-12-23",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Geo-distributed LLM training incurs large egress and slowdown costs, requiring 42-85% node-price discounts to break even versus single-site data centers.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-25"
     },
     {
      "id": "http://arxiv.org/abs/2612.38810v1",

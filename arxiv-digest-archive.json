@@ -1,6 +1,229 @@
 {
  "days": [
   {
+   "date": "2026-12-28",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.45325v1",
+     "title": "Safe to Adopt, Risky to Upgrade: Information and Alignment in Delegated Pricing",
+     "authors": [
+      "Minrui Xu"
+     ],
+     "date": "2026-12-28",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "When a seller delegates pricing to a partially buyer-aligned AI agent, a price floor guarantees uniform-pricing profit, but giving the agent more information can cause large profit losses; a stress test is proposed.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.44627v1",
+     "title": "Inference limits tacit collusion among language-model sellers in a uniform-price auction",
+     "authors": [
+      "Nunzio Lore",
+      "Dmitry Kharlapenko"
+     ],
+     "date": "2026-12-28",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Frontier LLM sellers in a repeated uniform-price auction withhold supply in duopoly but bid competitively with more sellers; inability to infer hidden rivals limits tacit collusion, while communication removes that limit.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.44049v1",
+     "title": "Age Meets AI: Workforce Age, Demographic Renewal, and the Speed of Automation",
+     "authors": [
+      "Eduardo Levy Yeyati",
+      "Danilo Trupkin"
+     ],
+     "date": "2026-12-28",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "A calibrated model shows workforce age mainly affects adjustment costs and optimal AI adoption speed, while demographic renewal (e.g., immigration) mainly affects the gains from AI.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.44253v1",
+     "title": "Can Human Adaptation Keep Pace with AI? A Dynamic Theory of Human--AI Substitution",
+     "authors": [
+      "Bonny Banerjee",
+      "Simanti Bandyopadhyay",
+      "Shreya Singh"
+     ],
+     "date": "2026-12-28",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "A dynamic contest model of human-AI substitution derives a per-round speed limit on AI progress that determines whether humans keep or regain tasks.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.44159v1",
+     "title": "The Malice Floor: Robots Do Not Need to Be Cheaper Than You",
+     "authors": [
+      "Yixi Liu",
+      "Haoyu Gao"
+     ],
+     "date": "2026-12-28",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Worker gaming and verification costs create a positive lower bound on effective human labor cost, so automation can become cheaper than humans even before machine prices fall below wages.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45046v1",
+     "title": "SoK: Economics for Decentralization",
+     "authors": [
+      "Zishuo Zhao"
+     ],
+     "date": "2026-12-28",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "Surveys the economics of decentralization across blockchain, data markets and decentralized AI, highlighting tensions between knowledge use, incentives to acquire knowledge, and allocation of control and credit.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-27",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.43316v1",
+     "title": "Who Watches the Trader? A Control Architecture and Factorial Simulation for LLM/Agentic AI Safety in Financial Decision-Making",
+     "authors": [
+      "Naresh Tiwari"
+     ],
+     "date": "2026-12-27",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "A seven-layer control architecture for LLM trading agents cuts drawdowns under injected fake news in simulations, at a measurable cost in upside returns.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.43890v1",
+     "title": "Choosing Objectives Is Choosing Behavior: Mapping Where LLM Behavioral Tendencies Live Among Training and Evaluation Objectives",
+     "authors": [
+      "Yutong Xie",
+      "Qiaozhu Mei"
+     ],
+     "date": "2026-12-27",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Maps LLM behavior in economic games onto training/evaluation objectives, finding reasoning objectives align with payoff maximization and knowledge objectives with cautious altruism.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-26",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.42986v1",
+     "title": "The Reach of AI at Work: Evidence from Large-Scale US Worker Interviews",
+     "authors": [
+      "Dita Eckardt",
+      "Friedrich Geiecke"
+     ],
+     "date": "2026-12-26",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "Large-scale AI-led interviews show AI use is widespread but covers a small share of workers' key tasks, mostly augmenting rather than automating work.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.42840v1",
+     "title": "PolicyPFN, a Pretrained Transformer for Estimating Policy Effects from Panel Data",
+     "authors": [
+      "Atta ul Mustafa"
+     ],
+     "date": "2026-12-26",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "A transformer pretrained on simulated panels estimates policy effects more accurately than DiD and synthetic DiD in placebo tests.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.42621v1",
+     "title": "AgentMe: A Platform for Owner-in-the-Loop Agent-to-Agent Matching and Negotiation",
+     "authors": [
+      "Kaikai An",
+      "Junhao Zha",
+      "Qing Gao",
+      "Hengyu Dai",
+      "Hanqin Yang"
+     ],
+     "date": "2026-12-26",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "Platform where personal LLM agents match and negotiate for owners; its matcher yields about a quarter more deals than similarity matching.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.42537v1",
+     "title": "Attributing Coordination in LLM Social Simulations: A Game with Exact equilibrium",
+     "authors": [
+      "Yosra Kazemi",
+      "Linh Le",
+      "Rishika Bansal",
+      "Melanie Bui",
+      "Mohsena Akter Drishty",
+      "My Chiffon Nguyen",
+      "Zachary Schlosser",
+      "David Williams-King"
+     ],
+     "date": "2026-12-26",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Claude agents in an AI-oversight investment game escape a coordination trap, with specialization strongly dependent on game framing.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-25",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.41794v1",
+     "title": "Buyer Agents against AI Pricing Monocultures: Prompt Optimization in Multi-Agent Markets",
+     "authors": [
+      "Xiaoli Han",
+      "Jianxin Wang",
+      "Xiaolin Xu",
+      "Donghao Zhu"
+     ],
+     "date": "2026-12-25",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Buyer agents optimizing prompts against sellers sharing a foundation model weaken high-price reinforcement and can eliminate the high-price equilibrium; provider defense modeled as a Stackelberg game.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-29"
+    }
+   ]
+  },
+  {
    "date": "2026-12-24",
    "papers": [
     {

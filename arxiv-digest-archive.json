@@ -1,6 +1,138 @@
 {
  "days": [
   {
+   "date": "2026-12-29",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.46833v1",
+     "title": "Political Cycles in AI Safety Research",
+     "authors": [
+      "Philine Widmer",
+      "Oliver Vanden Eynde",
+      "Dominic Rohner"
+     ],
+     "date": "2026-12-29",
+     "theme": "Policy & regulation",
+     "score": 5,
+     "summary": "Using a January 2025 US policy change, AI safety research share fell more at institutions with high NSF exposure and relative to the UK and China, showing political cycles affect safety research.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45694v1",
+     "title": "Generative AI and Customer Service Performance: Field Evidence from Automation and Augmentation at Scale",
+     "authors": [
+      "Pedro C. Pimentel",
+      "Fernando S. de Paiva",
+      "Herlani A. B. Junior"
+     ],
+     "date": "2026-12-29",
+     "theme": "Labor & productivity",
+     "score": 5,
+     "summary": "At a Brazilian platform, GenAI chatbots raised containment rates and copilot use was associated with fewer repeat calls, but not with handling time or satisfaction.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45701v1",
+     "title": "Who Checks the Trader? Intent, Mandate and Review for Personal AI Trading Agents",
+     "authors": [
+      "Yang Lu",
+      "Rabimba Karanjai",
+      "Lei Xu",
+      "Weidong Shi"
+     ],
+     "date": "2026-12-29",
+     "theme": "Financial markets",
+     "score": 4,
+     "summary": "In 121,280 sandbox trials, LLM auditors of personal AI trading agents miss missing fields and injected instructions, while deterministic gates stop 39 of 41 defective plans.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.47146v1",
+     "title": "Designing Consent: Choice Architecture and Consumer Welfare in Data Sharing",
+     "authors": [
+      "Chiara Farronato",
+      "Andrey Fradkin",
+      "Tesary Lin"
+     ],
+     "date": "2026-12-29",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "Field experiment on cookie banners shows obstruction shifts choices; typical US practices cost 20% of surplus, and browser-level consent yields the largest welfare gains.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45911v1",
+     "title": "Real Returns, Misleading Lessons: Experience Mirage in Financial LLM Agents",
+     "authors": [
+      "Yuxuan Zhao",
+      "Sijia Chen"
+     ],
+     "date": "2026-12-29",
+     "theme": "Financial markets",
+     "score": 3,
+     "summary": "Financial LLM trading agents suffer 'experience mirage': past real trading experiences can mislead memory formation and reuse, and stronger reasoning does not consistently improve returns.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.46851v1",
+     "title": "The Firefly Effect: Emergent Temporal Synchronization of Multi-Agent LLMs",
+     "authors": [
+      "Sagi Shaier",
+      "Orit Peleg"
+     ],
+     "date": "2026-12-29",
+     "theme": "Other",
+     "score": 3,
+     "summary": "All 21 tested LLM agent models synchronize action timing, a risk for crashes in markets or websites, and personas barely reduce it.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.46279v1",
+     "title": "Concentration Beyond Low-Price Opportunities: Evidence and Mitigation of LLM Agent-Induced EV Charging Co-Starting",
+     "authors": [
+      "Yulin Song",
+      "Chenxi Sun",
+      "Jianwei Huang"
+     ],
+     "date": "2026-12-29",
+     "theme": "Markets & competition",
+     "score": 3,
+     "summary": "LLM scheduling agents amplify EV charging co-starting beyond price-driven effects; candidate shuffling plus coordination cuts co-starting from ~55% to ~12-16%.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45710v1",
+     "title": "Is AI for Humanity or Humanity for AI? A Multidimensional Framework for Assessing Human Benefits, Resource Costs, and Societal Risks",
+     "authors": [
+      "Md. Najib Hasan",
+      "Mst. Jannatun Ferdous Rain",
+      "Nazmul Siddique"
+     ],
+     "date": "2026-12-29",
+     "theme": "Growth & macro",
+     "score": 3,
+     "summary": "Proposes an AI-Human Balance framework from an evidence synthesis, finding productivity gains alongside resource costs and risks, with most quality-favorable comparisons failing full acceptability.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    }
+   ]
+  },
+  {
    "date": "2026-12-28",
    "papers": [
     {
@@ -91,6 +223,48 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-29"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45496v1",
+     "title": "World Model Econometrics: With an Application to Yield Curve Pricing",
+     "authors": [
+      "Ghassane Benmir",
+      "Galo Nuño",
+      "Josselin Roman",
+      "Simon Scheidegger"
+     ],
+     "date": "2026-12-28",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "A neural network learns agents' belief updating for fast structural estimation; regime learning cuts yield-curve fit discrepancy by 74.8%.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.45622v1",
+     "title": "Pathways to Harm from AI in Satellite Systems: An Interdisciplinary Analysis for AI Safety and Space Governance",
+     "authors": [
+      "Alixandra Acker",
+      "Chloë Allen-Ede",
+      "Luke Chambers",
+      "Dona Chathuni Piumika Kuruppuaratchi",
+      "William E. Lippert",
+      "Yvan I. Russell",
+      "Olga Shkabura",
+      "Omar Sinno",
+      "Arden S. H. Tsang",
+      "Fabio Spagliardi",
+      "Sean P. Fillingham",
+      "Stefano Vergani"
+     ],
+     "date": "2026-12-28",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "AI in satellite operations adds new pathways to harm that licensing does not cover, and control is concentrating in the US, China and SpaceX.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-30"
     }
    ]
   },

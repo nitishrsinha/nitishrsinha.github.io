@@ -1,6 +1,72 @@
 {
  "days": [
   {
+   "date": "2026-12-30",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.48485v1",
+     "title": "Who Gets the Chips? Lease Guarantees and Equity Stakes in the AI Supply Chain",
+     "authors": [
+      "Mengyuan Lu",
+      "Fasheng Xu"
+     ],
+     "date": "2026-12-30",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "Models how a GPU supplier uses lease guarantees and equity stakes to steer scarce chips between AI cloud providers, sometimes lowering total profit or sales.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-31"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.48529v1",
+     "title": "AI: Optimist or Skeptic? The Role of Trust in EU Institutions in Shaping Attitudes Toward AI",
+     "authors": [
+      "Fulvio Castellacci",
+      "Enrico D'Ecclesiis"
+     ],
+     "date": "2026-12-30",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "Using a 2024 Eurobarometer survey of 13,000 EU citizens, trust in EU institutions is the strongest predictor of AI attitudes, and AI optimists also more strongly support AI regulation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-31"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.47607v1",
+     "title": "Artificial Scarcity",
+     "authors": [
+      "Yingkai Li",
+      "Kai Hao Yang"
+     ],
+     "date": "2026-12-30",
+     "theme": "Markets & competition",
+     "score": 4,
+     "summary": "A monopolist selling a production technology optimally rations access, which attenuates the technology's labor-market effects and can reverse minimum-wage impacts.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-31"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.48738v1",
+     "title": "When Labels Are Scarce: Synthetic Supervision for Financial Text Analysis",
+     "authors": [
+      "Eghbal Rahimikia",
+      "Kai Zhang",
+      "Ser-Huang Poon"
+     ],
+     "date": "2026-12-30",
+     "theme": "Methods",
+     "score": 3,
+     "summary": "LLM-generated synthetic training labels yield financial text measures, such as earnings-call tone, that closely match human-supervised benchmarks in return regressions.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2026-12-31"
+    }
+   ]
+  },
+  {
    "date": "2026-12-29",
    "papers": [
     {

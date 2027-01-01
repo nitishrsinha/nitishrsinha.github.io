@@ -1,6 +1,101 @@
 {
  "days": [
   {
+   "date": "2026-12-31",
+   "papers": [
+    {
+     "id": "http://arxiv.org/abs/2612.50900v1",
+     "title": "A Model of Research Competition and AI",
+     "authors": [
+      "Jingmin Huang",
+      "Chengqing Li",
+      "Jidong Zhou"
+     ],
+     "date": "2026-12-31",
+     "theme": "Growth & macro",
+     "score": 5,
+     "summary": "Model shows AI expands research output but intensified competition distorts project choice, eventually discouraging innovative research; AI and output quotas are complements in promoting innovation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.50124v1",
+     "title": "Algorithmic Pricing When Customers Face Switching Costs",
+     "authors": [
+      "Jiawei Chen",
+      "Saad Andalib Syed Shah",
+      "Chen Zhang"
+     ],
+     "date": "2026-12-31",
+     "theme": "Markets & competition",
+     "score": 5,
+     "summary": "With switching costs standard algorithmic collusion tests fail; Q-learning algorithms overcharge jointly, and AI-eliminated switching costs may not lower algorithm-set prices.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.50597v1",
+     "title": "Games with Reprogrammable Agents",
+     "authors": [
+      "Daniele Condorelli"
+     ],
+     "date": "2026-12-31",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "Game-theoretic framework for reprogrammable AI agents characterizes principal's attainable payoffs and informs design of human oversight.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.49505v1",
+     "title": "Multiskilling Training and Staffing Responses to Automation: Evidence from the Korean Workplace Panel Survey, 2015-2023",
+     "authors": [
+      "Jiseon Heo"
+     ],
+     "date": "2026-12-31",
+     "theme": "Labor & productivity",
+     "score": 4,
+     "summary": "Korean establishments with prior multiskilling training more often report automation with workers reassigned, and a lower share of automation reports cite headcount reduction.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.49847v1",
+     "title": "Using AI to deal with the state: paperwork, corruption, and what people want kept human",
+     "authors": [
+      "Yingda Lu"
+     ],
+     "date": "2026-12-31",
+     "theme": "Policy & regulation",
+     "score": 3,
+     "summary": "In 187,098 AI-conducted interviews with Claude users across 81 countries, wishes for less red tape and less corruption rarely coincide.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.49711v1",
+     "title": "Which Aspects of Public Responses to Generative AI Are Associated with National Cultural Dimensions? A 39-Country Comparison of YouTube Comments",
+     "authors": [
+      "Shinichi Honna",
+      "Tsukasa Tanihara",
+      "Taichi Murayama"
+     ],
+     "date": "2026-12-31",
+     "theme": "Other",
+     "score": 3,
+     "summary": "Across 39 countries, YouTube sentiment on generative AI is broadly similar; Hofstede dimensions explain 28% of between-country general sentiment variation.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
+    }
+   ]
+  },
+  {
    "date": "2026-12-30",
    "papers": [
     {
@@ -17,6 +112,20 @@
      "ai": true,
      "model": "claude-opus-5-5",
      "added": "2026-12-31"
+    },
+    {
+     "id": "http://arxiv.org/abs/2612.49302v1",
+     "title": "Capping Untrusted Evidence: Optimal Scoring When Some Agents Manipulate Freely",
+     "authors": [
+      "Wai-Lun Lam"
+     ],
+     "date": "2026-12-30",
+     "theme": "Policy & regulation",
+     "score": 4,
+     "summary": "With generative AI making evidence cheap to inflate, the optimal scoring rule caps the manipulable-signal estimate at the trusted signal plus an allowance.",
+     "ai": true,
+     "model": "claude-opus-5-5",
+     "added": "2027-01-01"
     },
     {
      "id": "http://arxiv.org/abs/2612.48529v1",
